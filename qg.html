@@ -47,6 +47,16 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
 .chips{display:flex;gap:4px;justify-content:center;padding:8px 4px 0;font-size:12px;flex-wrap:wrap}.chips span{border:1px solid var(--line);border-radius:999px;padding:2px 7px}
 @media(prefers-reduced-motion:reduce){.go .ico{transition:none}a.go:hover .ico{transform:none}}
 .deck{display:inline-block;width:1.35em;height:1em;vertical-align:-.12em}.deck svg{display:block;width:100%;height:100%}.legend .deck{width:1.6em;height:1.2em;vertical-align:-.25em}
+.chips2{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.chips2 button{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:13px}
+#feed{height:calc(100svh - 250px);min-height:440px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:20px}
+.nc{height:calc(100% - 8px);margin-bottom:8px;scroll-snap-align:start;scroll-snap-stop:always;position:relative;border-radius:20px;overflow:hidden;color:#fff;background:var(--c);display:flex;flex-direction:column;justify-content:flex-end}
+.nc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nc::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,6,20,.92) 0%,rgba(10,6,20,.55) 45%,rgba(10,6,20,0) 75%)}
+.nc .in{position:relative;z-index:1;padding:18px;display:flex;flex-direction:column;gap:8px}
+.nc .src{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+.nc h4{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}.nc p{margin:0;font-size:14px;opacity:.92;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.nc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nc .row a,.nc .row button{background:#fff;color:#1b1724;border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;text-decoration:none}
+.nc .row button.on{background:#ffd23f}.nc small{opacity:.8;margin-left:auto}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
 #auth .box{width:100%;max-width:380px}#auth .hero{min-height:0}.err{color:var(--danger)}
 #auth .acts{flex-wrap:wrap}
@@ -62,7 +72,7 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
 </div></div>
 <main>
 <h1><span>🎸 QG du groupe</span><button id="out" type="button" hidden>Déconnexion</button></h1>
-<div class="tabs"><button id="tab-dates" class="p">📅 Agenda</button><button id="tab-comptes">🔑 Comptes</button></div>
+<div class="tabs"><button id="tab-dates" class="p">📅 Agenda</button><button id="tab-comptes">🔑 Comptes</button><button id="tab-news">📰 News</button></div>
 <div id="status" role="status">Chargement…</div>
 
 <section id="v-dates">
@@ -105,6 +115,11 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
   <label class="full">Notes (sans mot de passe)<textarea name="notes" maxlength="1000"></textarea></label>
   <div class="full acts"><button class="p" type="submit" disabled>Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
  </form></div>
+</section>
+<section id="v-news" hidden>
+ <div class="chips2" id="nf"></div>
+ <div id="feed" tabindex="0" aria-label="Fil d'actualité musique électronique"></div>
+ <div class="meta" id="nstat" style="margin-top:8px"></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -242,8 +257,9 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;f.querySe
   catch(err){say("Enregistrement impossible. Vérifiez votre connexion et réessayez.")}
   b.disabled=false;
  };
- $("tab-"+kind).onclick=()=>["dates","comptes"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""});
+ $("tab-"+kind).onclick=()=>showTab(kind);
 });
+function showTab(kind){["dates","comptes","news"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""})}
 const shift=n=>{view.setMonth(view.getMonth()+n);renderCal()};
 $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
 $("now").onclick=()=>{selected=today();view=new Date(selected+"T12:00:00");view.setDate(1);renderCal();renderDay()};
@@ -251,6 +267,46 @@ $("add-day").onclick=()=>{reset("dates");const f=$("f-dates");f.elements.date.va
 Object.entries(TYPES).forEach(([n,[e,c]])=>{const t=sym(e);t.append(" "+n);t.style.setProperty("--c",c);$("legend").append(t)});
 render("dates");
 ["soon","past"].forEach(id=>$(id).onclick=()=>{showPast=id==="past";$("soon").className=showPast?"":"p";$("past").className=showPast?"p":"";render("dates")});
+
+/* ============ News musique électronique ============ */
+let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="all";
+const NSAVED_KEY="qg.news.saved";
+const nSaved=()=>{try{return JSON.parse(localStorage.getItem(NSAVED_KEY)||"[]")}catch(e){return[]}};
+const nSave=l=>{try{localStorage.setItem(NSAVED_KEY,JSON.stringify(l.slice(-200)))}catch(e){}};
+const NF=[["all","Tout",null],["techno","Techno",/techno|rave|acid|industrial|warehouse/i],["house","House",/house|disco|garage|deep/i],["sorties","Sorties",/release|album|\bEP\b|remix|single|out now|new music|sortie|drops?\b|announce/i],["saved","⭐ Gardés",null]];
+function renderNews(){
+ const nf=$("nf");nf.textContent="";
+ NF.forEach(([k,l])=>{const b=el("button",l,nFilter===k?"p":"");b.type="button";b.onclick=()=>{nFilter=k;renderNews()};nf.append(b)});
+ const r=el("button","↻");r.type="button";r.setAttribute("aria-label","Actualiser");r.onclick=()=>loadNews(true);nf.append(r);
+ const box=$("feed");box.textContent="";box.scrollTop=0;
+ const saved=nSaved(),f=NF.find(x=>x[0]===nFilter);
+ let rows=NEWS.items.filter(i=>nFilter==="saved"?saved.includes(i.link):!f[2]||f[2].test(i.title+" "+i.text));
+ if(!rows.length){const c=el("div",null,"nc");c.style.setProperty("--c","#5b36c9");const w=el("div",null,"in");w.append(el("h4",NEWS.busy?"Chargement des news…":NEWS.err||(NEWS.loaded?(nFilter==="all"?"Aucune news pour l'instant.":"Rien dans cette catégorie."):"Ouvrez cet onglet pour charger les news.")));c.append(w);box.append(c)}
+ rows.forEach(i=>{
+  const c=el("article",null,"nc");c.style.setProperty("--c",colorOf(i.src));
+  if(i.img){const im=document.createElement("img");im.src=i.img;im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.onerror=()=>im.remove();c.append(im)}
+  const w=el("div",null,"in");w.append(el("span",i.src,"src"),el("h4",i.title));
+  if(i.text)w.append(el("p",i.text));
+  const row=el("div",null,"row"),url=safeLink(i.link);
+  if(url){const a=el("a","Lire l'article ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";row.append(a)}
+  const sv=el("button",saved.includes(i.link)?"⭐ Gardé":"☆ Garder",saved.includes(i.link)?"on":"");sv.type="button";
+  sv.onclick=()=>{const l=nSaved(),k=l.indexOf(i.link);if(k>=0)l.splice(k,1);else l.push(i.link);nSave(l);if(nFilter==="saved")renderNews();else{const on=l.includes(i.link);sv.textContent=on?"⭐ Gardé":"☆ Garder";sv.className=on?"on":""}};
+  row.append(sv);if(i.date)row.append(el("small",frDay(i.date.slice(0,10),{day:"numeric",month:"short"})));
+  w.append(row);c.append(w);box.append(c);
+ });
+ $("nstat").textContent=NEWS.loaded?NEWS.items.length+" articles · sources actives : "+(NEWS.ok.join(", ")||"aucune")+(NEWS.failed.length?" · indisponibles : "+NEWS.failed.join(", "):""):"";
+}
+async function loadNews(force){
+ if(!sb||!db||NEWS.busy||(NEWS.loaded&&!force))return;
+ NEWS.busy=true;NEWS.err="";renderNews();
+ try{
+  const r=await sb.functions.invoke("news");
+  if(r.error||!r.data||!Array.isArray(r.data.items))throw new Error("indisponible");
+  NEWS={...NEWS,items:r.data.items,ok:r.data.ok||[],failed:r.data.failed||[],loaded:true};
+ }catch(e){NEWS.err="Les news ne sont pas encore activées (la fonction « news » n'est pas déployée) ou sont indisponibles. Réessayez plus tard."}
+ NEWS.busy=false;renderNews();
+}
+$("tab-news").onclick=()=>{showTab("news");loadNews()};
 
 /* ============ Compte et données partagées (Supabase) ============ */
 const SUPABASE_URL="https://kyiifhaxkppysksjlafl.supabase.co",SUPABASE_KEY="sb_publishable_vPycIr58nPLyUNFkDMxrMw_PI697SiS";
@@ -301,7 +357,7 @@ async function boot(user){
   render(kind);
  },()=>{clearTimeout(timer);say("Impossible de charger les données.")}));
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];NEWS.loaded=false;NEWS.items=[];loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
