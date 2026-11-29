@@ -269,19 +269,19 @@ render("dates");
 ["soon","past"].forEach(id=>$(id).onclick=()=>{showPast=id==="past";$("soon").className=showPast?"":"p";$("past").className=showPast?"p":"";render("dates")});
 
 /* ============ News musique électronique ============ */
-let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="all";
+let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="hard";
 const NSAVED_KEY="qg.news.saved";
 const nSaved=()=>{try{return JSON.parse(localStorage.getItem(NSAVED_KEY)||"[]")}catch(e){return[]}};
 const nSave=l=>{try{localStorage.setItem(NSAVED_KEY,JSON.stringify(l.slice(-200)))}catch(e){}};
-const NF=[["all","Tout",null],["techno","Techno",/techno|rave|acid|industrial|warehouse/i],["house","House",/house|disco|garage|deep/i],["sorties","Sorties",/release|album|\bEP\b|remix|single|out now|new music|sortie|drops?\b|announce/i],["saved","⭐ Gardés",null]];
+const NF=[["hard","Hard techno",/hard ?techno|hardtechno|hard ?dance|hardcore|gabber|rave|schranz|\bkick\b|industrial|acid/i],["techno","Techno",/techno|rave|warehouse|industrial|acid/i],["all","Tout",null],["sorties","Sorties",/release|album|\bEP\b|remix|single|out now|new music|sortie|drops?\b|announce/i],["saved","⭐ Gardés",null]];
 function renderNews(){
  const nf=$("nf");nf.textContent="";
  NF.forEach(([k,l])=>{const b=el("button",l,nFilter===k?"p":"");b.type="button";b.onclick=()=>{nFilter=k;renderNews()};nf.append(b)});
- const r=el("button","↻");r.type="button";r.setAttribute("aria-label","Actualiser");r.onclick=()=>loadNews(true);nf.append(r);
+ const r=el("button",NEWS.busy?"⏳ Chargement…":"🔄 Recharger","p");r.type="button";r.disabled=NEWS.busy;r.onclick=()=>loadNews(true);nf.prepend(r);
  const box=$("feed");box.textContent="";box.scrollTop=0;
  const saved=nSaved(),f=NF.find(x=>x[0]===nFilter);
  let rows=NEWS.items.filter(i=>nFilter==="saved"?saved.includes(i.link):!f[2]||f[2].test(i.title+" "+i.text));
- if(!rows.length){const c=el("div",null,"nc");c.style.setProperty("--c","#5b36c9");const w=el("div",null,"in");w.append(el("h4",NEWS.busy?"Chargement des news…":NEWS.err||(NEWS.loaded?(nFilter==="all"?"Aucune news pour l'instant.":"Rien dans cette catégorie."):"Ouvrez cet onglet pour charger les news.")));c.append(w);box.append(c)}
+ if(!rows.length){const c=el("div",null,"nc");c.style.setProperty("--c","#5b36c9");const w=el("div",null,"in");w.append(el("h4",NEWS.busy?"Chargement des news…":NEWS.err||(NEWS.loaded?(nFilter==="all"?"Aucune news pour l'instant.":"Rien dans cette catégorie. Essayez « Tout » ou 🔄 Recharger."):"Ouvrez cet onglet pour charger les news.")));c.append(w);box.append(c)}
  rows.forEach(i=>{
   const c=el("article",null,"nc");c.style.setProperty("--c",colorOf(i.src));
   if(i.img){const im=document.createElement("img");im.src=i.img;im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.onerror=()=>im.remove();c.append(im)}
@@ -296,17 +296,21 @@ function renderNews(){
  });
  $("nstat").textContent=NEWS.loaded?NEWS.items.length+" articles · sources actives : "+(NEWS.ok.join(", ")||"aucune")+(NEWS.failed.length?" · indisponibles : "+NEWS.failed.join(", "):""):"";
 }
+const NCACHE="qg.news.cache";
+function newsFromCache(){try{const c=JSON.parse(localStorage.getItem(NCACHE)||"null");if(c&&Array.isArray(c.items)&&!NEWS.loaded){NEWS={...NEWS,items:c.items,ok:c.ok||[],failed:c.failed||[],loaded:true,at:c.at||0};renderNews()}}catch(e){}}
 async function loadNews(force){
- if(!sb||!db||NEWS.busy||(NEWS.loaded&&!force))return;
+ if(!sb||!db||NEWS.busy)return;
+ if(!force&&NEWS.loaded&&Date.now()-(NEWS.at||0)<5*60*1000)return;
  NEWS.busy=true;NEWS.err="";renderNews();
  try{
   const r=await sb.functions.invoke("news");
   if(r.error||!r.data||!Array.isArray(r.data.items))throw new Error("indisponible");
-  NEWS={...NEWS,items:r.data.items,ok:r.data.ok||[],failed:r.data.failed||[],loaded:true};
- }catch(e){NEWS.err="Les news ne sont pas encore activées (la fonction « news » n'est pas déployée) ou sont indisponibles. Réessayez plus tard."}
+  NEWS={...NEWS,items:r.data.items,ok:r.data.ok||[],failed:r.data.failed||[],loaded:true,at:Date.now()};
+  try{localStorage.setItem(NCACHE,JSON.stringify({items:r.data.items.slice(0,60),ok:r.data.ok||[],failed:r.data.failed||[],at:Date.now()}))}catch(e){}
+ }catch(e){if(NEWS.loaded&&NEWS.items.length){NEWS.err="";NEWS.busy=false;renderNews();$("nstat").textContent="Impossible d'actualiser pour l'instant : affichage des dernières news enregistrées.";return}NEWS.err="Les news ne sont pas encore activées (la fonction « news » n'est pas déployée) ou sont indisponibles. Réessayez plus tard."}
  NEWS.busy=false;renderNews();
 }
-$("tab-news").onclick=()=>{showTab("news");loadNews()};
+$("tab-news").onclick=()=>{showTab("news");newsFromCache();loadNews()};
 
 /* ============ Compte et données partagées (Supabase) ============ */
 const SUPABASE_URL="https://kyiifhaxkppysksjlafl.supabase.co",SUPABASE_KEY="sb_publishable_vPycIr58nPLyUNFkDMxrMw_PI697SiS";
@@ -350,6 +354,7 @@ async function boot(user){
  bootedFor=user.id;showAuth(false);say("Chargement…");
  db=mkDb();
  document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=false);
+ newsFromCache();setTimeout(loadNews,300);
  const timer=setTimeout(()=>say("Les données ne sont pas encore accessibles."),10000);
  ["dates","comptes"].forEach(kind=>db.collection(kind).onSnapshot(s=>{
   data[kind]=s.docs.map(d=>({...d.data(),id:d.id}));
@@ -357,7 +362,7 @@ async function boot(user){
   render(kind);
  },()=>{clearTimeout(timer);say("Impossible de charger les données.")}));
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];NEWS.loaded=false;NEWS.items=[];loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
