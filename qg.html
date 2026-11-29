@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BURN IT TWICE — QG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet"><link rel="manifest" href="qg-manifest.json"><link rel="apple-touch-icon" href="qg-180.png"><link rel="icon" href="qg-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet"><link rel="manifest" href="qg-manifest.json"><link rel="apple-touch-icon" href="qg-w-180.png"><link rel="icon" href="qg-w-192.png">
 <meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BIT"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#0b0b0c;--card:#141416;--text:#ececee;--muted:#8e9096;--line:#2a2b2e;--accent:#b3121b;--on:#fff;--danger:#ff6b70;--display:Anton,Impact,"Arial Narrow",sans-serif;color-scheme:dark}
@@ -107,7 +107,7 @@ button.p{font-weight:600}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{display:flex;min-height:100svh}
 #nav{position:sticky;top:0;align-self:flex-start;height:100svh;width:var(--side);flex:none;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
-#nav .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 14px}#nav .brand b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.04em}#nav .brand .mark{width:28px;height:28px}
+#nav .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 14px}#nav .brand b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.04em}#nav .brand .mark{width:36px;height:36px;margin:-4px -2px}
 #nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:6px;font-size:14px;position:relative}
 #nav button:hover{background:var(--hover);color:var(--text)}#nav button.p{background:#1f1214;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
 #nav .sep{height:1px;background:var(--line);margin:8px 6px}.grow{flex:1}.mobile-only{display:none!important}
@@ -192,7 +192,7 @@ main{max-width:1180px;width:100%;margin:0;padding:18px 24px 40px}
 #status:empty{display:none}
 @media(max-width:899px){.board{grid-template-columns:repeat(5,82%);scroll-snap-type:x mandatory}.tq input{flex:1 1 100%}.tbar{gap:8px}.tbar .tq{flex:1 1 100%}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bit-mark" viewBox="0 0 600 600"><g transform="translate(300 300) scale(1.2) translate(-293 -240)"><polygon fill="#d3121c" points="338.0,120.0 393.1,219.0 376.2,249.0 403.7,330.0 338.0,420.0 272.3,330.0 302.0,270.0 282.9,210.0"/><polygon fill="#f2f2f2" stroke="none" stroke-width="0" stroke-linejoin="miter" points="262.0,60.0 328.6,178.8 308.1,214.8 341.4,312.0 262.0,420.0 182.6,312.0 218.5,240.0 195.4,168.0"/></g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bit-mark" viewBox="0 0 600 600"><g transform="translate(300 300) scale(0.92) translate(-300 -315.7)"><polygon fill="#f2f2f2" points="270.0,230.0 8.0,173.4 270.0,274.0"/><polygon fill="#f2f2f2" points="270.0,276.0 24.0,224.2 270.0,320.0"/><polygon fill="#f2f2f2" points="270.0,322.0 56.0,279.8 270.0,366.0"/><polygon fill="#f2f2f2" points="270.0,368.0 98.0,338.4 270.0,412.0"/><polygon fill="#f2f2f2" points="270.0,414.0 150.0,400.0 270.0,458.0"/><polygon fill="#f2f2f2" points="330.0,230.0 592.0,173.4 330.0,274.0"/><polygon fill="#f2f2f2" points="330.0,276.0 576.0,224.2 330.0,320.0"/><polygon fill="#f2f2f2" points="330.0,322.0 544.0,279.8 330.0,366.0"/><polygon fill="#f2f2f2" points="330.0,368.0 502.0,338.4 330.0,412.0"/><polygon fill="#f2f2f2" points="330.0,414.0 450.0,400.0 330.0,458.0"/><polygon fill="#d3121c" points="300,215 326,330 300,455 274,330"/></g></symbol></defs></svg>
 <div id="auth" hidden><div class="box">
  <div class="hero"><div class="big" style="width:64px;height:64px"><svg class="mark" viewBox="0 0 600 600" width="64" height="64"><use href="#bit-mark"/></svg></div><div class="txt"><b style="font-family:var(--display);letter-spacing:.05em;font-size:22px">BURN IT TWICE</b><div id="au-sub">Accès réservé au duo</div></div></div>
  <div class="card">
