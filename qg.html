@@ -46,7 +46,7 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
 .chips{display:flex;gap:4px;justify-content:center;padding:8px 4px 0;font-size:12px;flex-wrap:wrap}.chips span{border:1px solid var(--line);border-radius:2px;padding:2px 7px}
 @media(prefers-reduced-motion:reduce){.go .ico{transition:none}a.go:hover .ico{transform:none}}
 .deck{display:inline-block;width:1.35em;height:1em;vertical-align:-.12em}.deck svg{display:block;width:100%;height:100%}.legend .deck{width:1.6em;height:1.2em;vertical-align:-.25em}
-.chips2{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.chips2 button{white-space:nowrap;border-radius:2px;padding:6px 12px;font-size:13px}
+.rc{border-left:4px solid var(--accent)}.rc .big{font-family:var(--display);font-size:34px;line-height:1.1}.rc .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.rc .kpis div{background:#0f0f11;border:1px solid var(--line);padding:8px;border-radius:2px}.rc .kpis b{display:block;font-size:18px}.rc svg{width:100%;height:56px;display:block;margin:6px 0}.up{color:#58d68d}.dn{color:#ff6b70}.rc form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.rc form .full{grid-column:1/-1}.rc details{margin-top:8px}.rc summary{cursor:pointer;color:var(--muted)}.chips2{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.chips2 button{white-space:nowrap;border-radius:2px;padding:6px 12px;font-size:13px}
 #feed{height:calc(100svh - 250px);min-height:440px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:4px}
 .nc{height:calc(100% - 8px);margin-bottom:8px;scroll-snap-align:start;scroll-snap-stop:always;position:relative;border-radius:4px;overflow:hidden;color:#fff;background:var(--c);display:flex;flex-direction:column;justify-content:flex-end}
 .nc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -144,6 +144,8 @@ details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{curso
 </section>
 
 <section id="v-comptes" hidden>
+ <div class="chips2" id="cs-bar"><button id="cs-comptes" class="p" type="button">Comptes</button><button id="cs-reseaux" type="button">Réseaux</button></div>
+<div id="cpt-main">
  <div class="card note">N'écrivez <strong>aucun mot de passe ni code de secours</strong> ici, même dans les notes. Gardez-les dans votre coffre partagé (Bitwarden, par exemple).</div>
  <h3>🚀 Nos pages</h3>
  <div id="l-comptes" class="tiles"></div>
@@ -158,6 +160,12 @@ details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{curso
   <label class="full">Notes (sans mot de passe)<textarea name="notes" maxlength="1000"></textarea></label>
   <div class="full acts"><button class="p" type="submit" disabled>Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
  </form></div>
+</div>
+<div id="cpt-res" hidden>
+ <div class="card" id="res-top"></div>
+ <div id="res-list"></div>
+ <p class="meta" id="res-msg" role="status"></p>
+</div>
 </section>
 <section id="v-news" hidden>
  <div class="chips2" id="nf"></div>
@@ -222,14 +230,15 @@ const $=id=>document.getElementById(id);
 const data={dates:[],comptes:[],tasks:[]},editing={dates:null,comptes:null},loaded={};
 let ME="";
 var VIEW="mine";try{VIEW=localStorage.getItem("qg.view")||"mine"}catch(e){}
-const mineOk=w=>w==="BIT"||!w||w===ME;
-const scoped=()=>VIEW==="mine"&&!!ME;
+if(VIEW!=="solo")VIEW="mine";
+const mineOk=w=>VIEW==="solo"?w===ME:(w==="BIT"||!w||w===ME);
+const scoped=()=>!!ME;
 const tasksV=()=>scoped()?data.tasks.filter(t=>mineOk(t.responsable)):data.tasks;
 const datesV=()=>scoped()?data.dates.filter(d=>mineOk(d.qui||"BIT")):data.dates;
 function renderViewBar(){
  const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=!ME;if(!ME)return;
  v.append(el("span","Afficher :","meta"));
- [["mine",ME+" + Burn It Twice"],["all","Tout le monde"]].forEach(([k,l])=>{const b=el("button",l,VIEW===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();render("dates");render("tasks")};v.append(b)});
+ [["mine",ME+" + Burn It Twice"],["solo",ME+" seul"]].forEach(([k,l])=>{const b=el("button",l,VIEW===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();render("dates");render("tasks")};v.append(b)});
 }
 let db=null,showPast=false;
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
@@ -495,7 +504,7 @@ function briefingText(a, today) {
 const STATUTS=[["a_faire","À faire"],["en_cours","En cours"],["bloque","Bloquée"],["en_validation","En validation"],["termine","Terminée"]];
 const statLabel=v=>(STATUTS.find(x=>x[0]===v)||[0,v])[1];
 const PRIO_LABEL={basse:"Basse",normale:"Normale",haute:"Haute",urgente:"Urgente"};
-const whoLabel=r=>r==="BIT"?"Les deux":r||"Personne";
+const whoLabel=r=>r==="BIT"?"Burn It Twice":r||"Personne";
 const dueTxt=d=>d?frDay(d,{day:"numeric",month:"short"}):"";
 async function loadMembers(){
  try{
@@ -605,14 +614,14 @@ function renderBot(){
  st.append(el("div",a.done+" tâche"+(a.done>1?"s":"")+" terminée"+(a.done>1?"s":"")+" sur "+a.total+" ("+pct+" %)"));
  const bar=el("div",null,"bar");bar.append(el("i"));bar.firstChild.style.width=pct+"%";st.append(bar);
  const cols=el("div",null,"cols");
- [["Nath","Nath"],["Cooks","Cooks"],["BIT","Les deux"],["","Sans responsable"]].forEach(([k,l])=>{
+ (scoped()?(VIEW==="solo"?[[ME,ME]]:[[ME,ME],["BIT","Burn It Twice"],["","Sans responsable"]]):[["Nath","Nath"],["Cooks","Cooks"],["BIT","Burn It Twice"],["","Sans responsable"]]).forEach(([k,l])=>{
   const list=a.byWho[k]||[],late=list.filter(t=>t.echeance&&t.echeance<t0).length,bl=list.filter(t=>t.statut==="bloque").length;
   const d=el("div");d.append(el("b",l),el("div",plural(list.length,"tâche")+" ouverte"+(list.length>1?"s":"")),el("div",late?"⚠ "+late+" en retard":"✓ à jour"));if(bl)d.append(el("div","🔴 "+bl+" bloquée"+(bl>1?"s":"")));cols.append(d)});
  st.append(cols);
  if(a.upcoming.length){const up=el("div");up.style.marginTop="10px";up.append(el("b","Prochaines dates"));a.upcoming.slice(0,4).forEach(d=>up.append(el("div",frDay(d.date,{day:"numeric",month:"short"})+" · "+typeLabel(d)+" · "+d.titre,"meta")));st.append(up)}
  const reco=[];
  const nN=a.byWho.Nath.length,nC=a.byWho.Cooks.length;
- if(Math.abs(nN-nC)>=4)reco.push("Répartition inégale : "+(nN>nC?"Nath":"Cooks")+" a "+Math.abs(nN-nC)+" tâches de plus que l'autre. Pensez à rééquilibrer.");
+ if(!scoped()&&Math.abs(nN-nC)>=4)reco.push("Répartition inégale : "+(nN>nC?"Nath":"Cooks")+" a "+Math.abs(nN-nC)+" tâches de plus que l'autre. Pensez à rééquilibrer.");
  if(a.unassigned.length)reco.push(plural(a.unassigned.length,"tâche")+" sans responsable : attribuez-les pour qu'elles avancent.");
  if(a.noPrep.length)reco.push("Préparez le prochain GIG : créez les tâches de préparation (case à cocher dans le formulaire de date).");
  if(a.blocked.length)reco.push("Débloquez en priorité : "+a.blocked.slice(0,2).map(t=>t.titre).join(", ")+".");
@@ -625,7 +634,7 @@ function botAnswer(k){
  if(k==="today")return briefingText(a,t0);
  if(k==="state"){const pct=a.total?Math.round(a.done/a.total*100):0;return "Avancement : "+a.done+"/"+a.total+" tâches terminées ("+pct+" %).\n"+plural(a.open.length,"tâche")+" ouverte"+(a.open.length>1?"s":"")+" dont "+a.late.length+" en retard et "+a.blocked.length+" bloquée"+(a.blocked.length>1?"s":"")+".\nProchaine date : "+(a.upcoming[0]?frDay(a.upcoming[0].date,{day:"numeric",month:"long"})+" · "+a.upcoming[0].titre:"aucune dans les 30 jours")+"."}
  if(k==="late")return a.late.length?"Tâches en retard :\n"+a.late.map(t=>"• "+t.titre+whoTxt(t.responsable)+" — "+t.days+" j").join("\n"):"Aucune tâche en retard.";
- if(k==="who"){const L=[];[["Nath","Nath"],["Cooks","Cooks"],["BIT","Les deux"],["","Sans responsable"]].forEach(([key,l])=>{const list=a.byWho[key]||[];if(list.length)L.push(l+" :\n"+list.map(t=>"• "+t.titre+(t.echeance?" ("+dueTxt(t.echeance)+")":"")).join("\n"))});return L.length?L.join("\n\n"):"Plus rien à faire."}
+ if(k==="who"){const L=[];[["Nath","Nath"],["Cooks","Cooks"],["BIT","Burn It Twice"],["","Sans responsable"]].forEach(([key,l])=>{const list=a.byWho[key]||[];if(list.length)L.push(l+" :\n"+list.map(t=>"• "+t.titre+(t.echeance?" ("+dueTxt(t.echeance)+")":"")).join("\n"))});return L.length?L.join("\n\n"):"Plus rien à faire."}
  if(k==="dates")return a.upcoming.length?"Prochaines dates :\n"+a.upcoming.slice(0,8).map(d=>"• "+frDay(d.date,{day:"numeric",month:"long"})+(d.heure?" "+d.heure:"")+" · "+typeLabel(d)+" · "+d.titre+(d.lieu?" · "+d.lieu:"")).join("\n"):"Aucune date dans les 30 prochains jours.";
  if(k==="attention")return a.alerts.length?"À surveiller :\n"+a.alerts.map(x=>"• "+x.text).join("\n"):"Rien ne nécessite votre attention.";
  return "";
@@ -669,6 +678,7 @@ function buildContext(){
  data.tasks.filter(t=>t.statut==="termine").sort((x,y)=>String(y.done_at).localeCompare(String(x.done_at))).slice(0,10).forEach(t=>L.push(t.titre+" (par "+(t.done_by||"?")+")"));
  L.push("DATES À VENIR (30 jours) :");
  a.upcoming.slice(0,20).forEach(d=>L.push(d.date+(d.heure?" "+d.heure:"")+" | "+typeLabel(d)+" | "+d.titre+" | "+(d.lieu||"-")+" | "+(QUI[d.qui]||QUI.BIT)[2]));
+ if(RES.loaded){L.push("RÉSEAUX (derniers relevés d'abonnés) :");NETS.forEach(([n])=>{const f=series(n,"followers");if(f.length)L.push(n+" : "+f[f.length-1].v+" abonnés au "+f[f.length-1].day+(deltaAt(f,30)!=null?" ("+deltaAt(f,30)+" sur 30 j)":""))})}
  L.push("ALERTES DU SUPERVISEUR :");a.alerts.slice(0,20).forEach(x=>L.push(x.text));
  return L.join("\n");
 }
@@ -707,6 +717,96 @@ async function loadHist(){
 }
 $("tab-bot").onclick=()=>{showTab("bot");renderBot();renderChat();loadHist()};
 renderChat();
+
+
+/* ============ Réseaux ============ */
+const NETS=[["Instagram","📸","https://www.instagram.com/"],["TikTok","🎵","https://www.tiktok.com/@"],["YouTube","🎬","https://www.youtube.com/@"],["SoundCloud","☁️","https://soundcloud.com/"],["Spotify","🎧",""],["Facebook","👥","https://www.facebook.com/"]];
+const RES={acc:{},stats:[],loaded:false,err:"",note:"",busy:false};
+const fmtN=n=>n==null||n===""?"–":Number(n).toLocaleString("fr-FR");
+function safeUrl(u){return /^https?:\/\//i.test(u||"")?u:""}
+async function loadRes(){
+ if(!sb)return;
+ try{
+  const [a,t]=await Promise.all([sb.from("qg_social_accounts").select("*"),sb.from("qg_social_stats").select("*").order("day",{ascending:true})]);
+  if(a.error)throw a.error;if(t.error)throw t.error;
+  RES.acc={};a.data.forEach(x=>RES.acc[x.network]=x);RES.stats=t.data;RES.err="";RES.loaded=true;
+ }catch(e){RES.err="Données réseaux indisponibles (lancez le SQL « social.sql » dans Supabase).";}
+ renderRes();
+}
+function series(net,key){return RES.stats.filter(r=>r.network===net&&r[key]!=null).map(r=>({day:r.day,v:Number(r[key])}))}
+function deltaAt(ser,days){
+ if(ser.length<2)return null;const last=ser[ser.length-1],lim=addDays(last.day,-days);
+ const ref=[...ser].reverse().find(p=>p.day<=lim)||ser[0];if(ref===last)return null;return last.v-ref.v;
+}
+function dTag(d,l){if(d==null)return el("span","— "+l,"meta");const e=el("span",(d>0?"▲ +":d<0?"▼ ":"= ")+fmtN(d)+" "+l,d>0?"up":d<0?"dn":"meta");return e}
+function spark(ser){
+ if(ser.length<2)return null;const pts=ser.slice(-30),min=Math.min(...pts.map(p=>p.v)),max=Math.max(...pts.map(p=>p.v)),rg=max-min||1;
+ const xy=pts.map((p,i)=>(i/(pts.length-1)*300).toFixed(1)+","+(52-(p.v-min)/rg*46).toFixed(1)).join(" ");
+ const w=document.createElement("div");w.innerHTML='<svg viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution des abonnés"><polyline fill="none" stroke="#ff2230" stroke-width="2" vector-effect="non-scaling-stroke" points="'+xy+'"/></svg>';return w.firstChild;
+}
+function renderRes(){
+ const top=$("res-top"),lst=$("res-list");if(!top)return;
+ $("res-msg").textContent=RES.err||RES.note||"";
+ let tot=0,any=false,tot30=0;
+ NETS.forEach(([n])=>{const f=series(n,"followers");if(f.length){any=true;tot+=f[f.length-1].v;const d=deltaAt(f,30);if(d)tot30+=d}});
+ top.textContent="";top.append(el("h2","Burn It Twice · Réseaux"));
+ top.append(el("div",any?fmtN(tot):"–","big"),el("div","abonnés au total (derniers relevés)","meta"));
+ if(any&&tot30)top.append(dTag(tot30,"sur 30 jours"));
+ if(!any)top.append(el("p","Aucun relevé pour l'instant. Ajoutez le premier relevé de chaque réseau ci-dessous, ou connectez Instagram pour un relevé automatique.","meta"));
+ lst.textContent="";
+ NETS.forEach(([n,ic,base])=>lst.append(netCard(n,ic,base)));
+}
+function netCard(n,ic,base){
+ const c=el("div",null,"card rc"),acc=RES.acc[n]||{},f=series(n,"followers"),last=RES.stats.filter(r=>r.network===n).slice(-1)[0];
+ const h=el("h2",ic+" "+n);c.append(h);
+ const u=safeUrl(acc.url);
+ const hl=el("div",null,"meta");if(u){const a=el("a",acc.handle||u);a.href=u;a.target="_blank";a.rel="noopener noreferrer";hl.append(a)}else hl.textContent=acc.handle||"Compte non renseigné";c.append(hl);
+ c.append(el("div",f.length?fmtN(f[f.length-1].v):"–","big"),el("div","abonnés"+(last?" · relevé du "+frDay(last.day,{day:"numeric",month:"short"})+(last.source==="instagram"?" (auto)":" (manuel)"):""),"meta"));
+ const dl=el("div");dl.append(dTag(deltaAt(f,7),"sur 7 j"),document.createTextNode("  "),dTag(deltaAt(f,30),"sur 30 j"));c.append(dl);
+ const sp=spark(f);if(sp)c.append(sp);
+ if(last&&(last.posts!=null||last.reach!=null||last.views!=null||last.interactions!=null)){
+  const k=el("div",null,"kpis");
+  [["Publications",last.posts],["Portée (7 j)",last.reach],["Vues (7 j)",last.views],["Interactions (7 j)",last.interactions]].forEach(([l,v])=>{if(v!=null){const d=el("div");d.append(el("b",fmtN(v)),el("span",l,"meta"));k.append(d)}});c.append(k)}
+ const posts=last&&last.extra&&last.extra.posts;
+ if(posts&&posts.length){const d=document.createElement("details"),sm=el("summary","Derniers posts ("+posts.length+")");d.append(sm);posts.forEach(p=>{const r=el("div",null,"meta");const t=(p.caption||"(sans légende)")+" — ❤ "+fmtN(p.likes)+" · 💬 "+fmtN(p.comments);const su=safeUrl(p.url);if(su){const a=el("a",t);a.href=su;a.target="_blank";a.rel="noopener noreferrer";r.append(a)}else r.textContent=t;d.append(r)});c.append(d)}
+ if(n==="Instagram"){const b=el("button",RES.busy?"Synchronisation…":"🔄 Synchroniser Instagram","p");b.type="button";b.disabled=RES.busy;b.style.marginTop="8px";b.onclick=syncIG;c.append(b)}
+ // relevé manuel
+ const d=document.createElement("details");d.append(el("summary","Ajouter un relevé"));
+ const f1=document.createElement("form");
+ const inp=(l,name,ph)=>{const lb=el("label",l);const i=document.createElement("input");i.name=name;i.type="number";i.min="0";i.inputMode="numeric";if(ph)i.placeholder=ph;lb.append(i);return lb};
+ const ld=el("label","Date");const di=document.createElement("input");di.type="date";di.name="day";di.value=today();di.required=true;ld.append(di);
+ f1.append(ld,inp("Abonnés *","followers"),inp("Publications","posts"),inp("Portée (7 j)","reach"),inp("Vues (7 j)","views"),inp("Interactions (7 j)","interactions"));
+ f1.elements.followers.required=true;
+ const ac=el("div",null,"full acts"),sv=el("button","Enregistrer le relevé","p");sv.type="submit";ac.append(sv);f1.append(ac);
+ f1.onsubmit=async e=>{e.preventDefault();const g=k=>f1.elements[k].value===""?null:Math.max(0,parseInt(f1.elements[k].value,10));
+  const row={network:n,day:f1.elements.day.value,followers:g("followers"),posts:g("posts"),reach:g("reach"),views:g("views"),interactions:g("interactions"),source:"manuel"};
+  const r=await sb.from("qg_social_stats").upsert(row,{onConflict:"network,day"});
+  if(r.error){toast("Enregistrement impossible.");return}toast("Relevé enregistré ✓");loadRes()};
+ d.append(f1);
+ // compte
+ const d2=document.createElement("details");d2.append(el("summary","Modifier le compte"));
+ const f2=document.createElement("form");
+ const l1=el("label","Nom affiché");const i1=document.createElement("input");i1.maxLength=60;i1.value=acc.handle||"";i1.placeholder="@burnittwice";l1.append(i1);
+ const l2=el("label","Lien de la page");const i2=document.createElement("input");i2.maxLength=300;i2.inputMode="url";i2.value=acc.url||"";i2.placeholder=(base||"https://")+"…";l2.append(i2);
+ const a2=el("div",null,"full acts"),s2=el("button","Enregistrer","p");s2.type="submit";a2.append(s2);f2.append(l1,l2,a2);
+ f2.onsubmit=async e=>{e.preventDefault();const url=i2.value.trim();if(url&&!safeUrl(url)){i2.setCustomValidity("Le lien doit commencer par https://");i2.reportValidity();i2.oninput=()=>i2.setCustomValidity("");return}
+  const r=await sb.from("qg_social_accounts").upsert({network:n,handle:i1.value.trim(),url,updated_at:new Date().toISOString()},{onConflict:"network"});
+  if(r.error){toast("Enregistrement impossible.");return}toast("Compte enregistré ✓");loadRes()};
+ d2.append(f2);c.append(d,d2);return c;
+}
+async function syncIG(){
+ if(RES.busy)return;RES.busy=true;RES.note="";renderRes();
+ try{
+  const r=await sb.functions.invoke("qg-instagram",{body:{}});
+  if(r.error||!r.data||!r.data.ok){let code="";try{code=(await r.error.context.json()).error||""}catch(e){}if(r.error&&r.error.context&&r.error.context.status===404)code="no_fn";throw Object.assign(new Error(code),{code})}
+  toast("Instagram synchronisé ✓");await loadRes();
+ }catch(e){
+  RES.note={no_fn:"La fonction « qg-instagram » n'est pas encore déployée.",not_configured:"Instagram n'est pas encore connecté : il manque les secrets IG_USER_ID et IG_ACCESS_TOKEN (voir les explications).",token_expired:"Le jeton Instagram a expiré : générez-en un nouveau et mettez à jour IG_ACCESS_TOKEN.",forbidden:"Ce compte n'a pas accès.",unauthorized:"Reconnectez-vous."}[e.code]||"Synchronisation impossible pour le moment. Les relevés manuels restent disponibles.";
+ }
+ RES.busy=false;renderRes();
+}
+function csTab(k){$("cpt-main").hidden=k!=="comptes";$("cpt-res").hidden=k!=="reseaux";$("cs-comptes").className=k==="comptes"?"p":"";$("cs-reseaux").className=k==="reseaux"?"p":"";if(k==="reseaux"){renderRes();loadRes()}}
+$("cs-comptes").onclick=()=>csTab("comptes");$("cs-reseaux").onclick=()=>csTab("reseaux");
 
 /* ============ News musique électronique ============ */
 let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="hard";
@@ -805,7 +905,7 @@ async function boot(user){
  loadMembers();
  if(location.hash==="#bot"){showTab("bot");renderBot();loadHist()}else if(location.hash==="#taches")showTab("taches");
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";if($("viewbar"))$("viewbar").hidden=true;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";RES.acc={};RES.stats=[];RES.loaded=false;if($("viewbar"))$("viewbar").hidden=true;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
