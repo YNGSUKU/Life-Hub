@@ -213,6 +213,7 @@ main{max-width:1180px;width:100%;margin:0;padding:18px 24px 40px}
 <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
 <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
 <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></symbol>
 <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="ic-out" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
 </defs></svg>
@@ -224,6 +225,7 @@ main{max-width:1180px;width:100%;margin:0;padding:18px 24px 40px}
  <button id="tab-taches" type="button"><svg class="ic"><use href="#ic-check"/></svg><span>Tâches</span></button>
  <button id="tab-bot" type="button"><svg class="ic"><use href="#ic-bot"/></svg><span>Bot</span><i id="bot-dot" class="dot" hidden></i></button>
  <div class="sep"></div>
+ <button id="tab-courses" class="more-item" type="button"><svg class="ic"><use href="#ic-cart"/></svg><span>Courses</span></button>
  <button id="tab-res" class="more-item" type="button"><svg class="ic"><use href="#ic-chart"/></svg><span>Réseaux</span></button>
  <button id="tab-comptes" class="more-item" type="button"><svg class="ic"><use href="#ic-key"/></svg><span>Comptes</span></button>
  <button id="tab-news" class="more-item" type="button"><svg class="ic"><use href="#ic-news"/></svg><span>News</span></button>
@@ -277,6 +279,11 @@ main{max-width:1180px;width:100%;margin:0;padding:18px 24px 40px}
  <div class="card"><h2>Historique des briefings</h2><div id="b-hist" class="meta">…</div></div>
 </div></div></section>
 
+<section id="v-courses" hidden>
+ <form id="cq" class="tq"><input id="cq-in" placeholder="Ajouter à la liste… Entrée pour valider" maxlength="120" autocomplete="off" aria-label="Article"><input id="cq-qty" placeholder="Quantité" maxlength="30" autocomplete="off" aria-label="Quantité" style="flex:0 1 110px"><select id="cq-cat" aria-label="Catégorie"></select><button class="p" type="submit">Ajouter</button></form>
+ <div id="l-courses"></div>
+ <p class="meta" id="courses-msg" style="white-space:normal"></p>
+</section>
 <section id="v-comptes" hidden>
  <div class="chips2" id="cs-bar"><button id="cs-comptes" class="p" type="button">Comptes</button><button id="cs-reseaux" type="button">Réseaux</button></div>
 <div id="cpt-main">
@@ -364,7 +371,7 @@ main{max-width:1180px;width:100%;margin:0;padding:18px 24px 40px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const data={dates:[],comptes:[],tasks:[]},editing={dates:null,comptes:null},loaded={};
+const data={dates:[],comptes:[],tasks:[],courses:[]},editing={dates:null,comptes:null},loaded={};
 let ME="";
 var VIEW="";try{VIEW=localStorage.getItem("qg.view")||""}catch(e){}
 if(!["Nath","Cooks","BIT"].includes(VIEW))VIEW="";
@@ -374,9 +381,9 @@ const scoped=()=>true;
 const tasksV=()=>data.tasks.filter(t=>curView()==="BIT"?(t.responsable==="BIT"||!t.responsable):t.responsable===curView());
 const datesV=()=>data.dates.filter(d=>(d.qui||"BIT")===curView());
 function renderViewBar(){
- const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=!["home","dates","taches","bot"].some(k=>!$("v-"+k).hidden);
+ const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=!["home","dates","taches","bot","courses"].some(k=>!$("v-"+k).hidden);
 
- ["Nath","Cooks","BIT"].forEach(k=>{const b=el("button",VLABEL[k],curView()===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();$("tq-who").value=k;render("dates");render("tasks")};v.append(b)});
+ ["Nath","Cooks","BIT"].forEach(k=>{const b=el("button",VLABEL[k],curView()===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();$("tq-who").value=k;render("dates");render("tasks");renderCourses()};v.append(b)});
 }
 let db=null,showPast=false;
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
@@ -524,18 +531,18 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;if(kind==
  };
  $("tab-"+kind).onclick=()=>showTab(kind);
 });
-const TABS=["home","dates","taches","bot","comptes","news","infos"],TITLES={home:"Accueil",dates:"Agenda",taches:"Tâches",bot:"Bot Manager",comptes:"Comptes",news:"News",infos:"Infos"};
+const TABS=["home","dates","taches","bot","courses","comptes","news","infos"],TITLES={home:"Accueil",dates:"Agenda",taches:"Tâches",bot:"Bot Manager",courses:"Liste de courses",comptes:"Comptes",news:"News",infos:"Infos"};
 function navActive(){
  const vis=k=>!$("v-"+k).hidden,on=(id,v)=>$(id).classList.toggle("p",!!v);
  const res=vis("comptes")&&!$("cpt-res").hidden;
  TABS.forEach(k=>on("tab-"+k,vis(k)&&!(k==="comptes"&&res)));
  on("tab-res",res);
- on("tab-more",vis("comptes")||vis("news")||vis("infos"));
+ on("tab-more",vis("comptes")||vis("news")||vis("infos")||vis("courses"));
 }
 function showTab(kind){
  TABS.forEach(k=>$("v-"+k).hidden=k!==kind);
  $("ptitle").textContent=TITLES[kind];
- $("viewbar").hidden=!["home","dates","taches","bot"].includes(kind);if(!$("viewbar").hidden&&!$("viewbar").children.length)renderViewBar();
+ $("viewbar").hidden=!["home","dates","taches","bot","courses"].includes(kind);if(!$("viewbar").hidden&&!$("viewbar").children.length)renderViewBar();
  $("addq").hidden=["news","infos"].includes(kind);
  closePanel();$("morepop").hidden=true;$("addpop").hidden=true;navActive();window.scrollTo(0,0);
  if(kind==="home")renderHome();
@@ -1066,7 +1073,7 @@ function pop(id,items,anchor){
  p.textContent="";items.forEach(([l,f])=>{const b=el("button",l);b.type="button";b.onclick=()=>{p.hidden=true;f()};p.append(b)});p.hidden=false;
 }
 $("addq").onclick=e=>{e.stopPropagation();$("morepop").hidden=true;pop("addpop",[["📅  Nouvelle date",()=>openSheet(today())],["✅  Nouvelle tâche",()=>openTaskSheet(null)],["🤖  Demander au Bot",()=>{showTab("bot");renderBot();renderChat();loadHist();setTimeout(()=>$("b-in").focus(),50)}]])};
-$("tab-more").onclick=e=>{e.stopPropagation();$("addpop").hidden=true;pop("morepop",[["📈  Réseaux",()=>$("tab-res").click()],["🔑  Comptes",()=>$("tab-comptes").click()],["📰  News",()=>$("tab-news").click()],["ℹ️  Infos",()=>$("tab-infos").click()],["↪  Déconnexion",()=>sb.auth.signOut()]])};
+$("tab-more").onclick=e=>{e.stopPropagation();$("addpop").hidden=true;pop("morepop",[["🛒  Courses",()=>$("tab-courses").click()],["📈  Réseaux",()=>$("tab-res").click()],["🔑  Comptes",()=>$("tab-comptes").click()],["📰  News",()=>$("tab-news").click()],["ℹ️  Infos",()=>$("tab-infos").click()],["↪  Déconnexion",()=>sb.auth.signOut()]])};
 document.addEventListener("click",e=>{if(!e.target.closest(".pop2"))["addpop","morepop"].forEach(i=>$(i).hidden=true)});
 /* recherche */
 let cmdSel=0,cmdItems=[];
@@ -1074,7 +1081,7 @@ function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[�
 function cmdBuild(q){
  const nq=norm(q),L=[];
  const hit=x=>!nq||norm(x).includes(nq);
- const pages=[["Accueil","home"],["Agenda","dates"],["Tâches","taches"],["Bot Manager","bot"],["Réseaux","res"],["Comptes","comptes"],["News","news"],["Infos","infos"]];
+ const pages=[["Liste de courses","courses"],["Accueil","home"],["Agenda","dates"],["Tâches","taches"],["Bot Manager","bot"],["Réseaux","res"],["Comptes","comptes"],["News","news"],["Infos","infos"]];
  const P=pages.filter(([l])=>hit(l)).map(([l,k])=>({g:"Aller à",t:l,f:()=>$("tab-"+k).click()}));
  const T=tasksV().filter(t=>hit(t.titre+" "+t.description)).slice(0,6).map(t=>({g:"Tâches",t:t.titre,s:statLabel(t.statut),f:()=>{showTab("taches");renderTasks();openTaskPanel(t.id)}}));
  const D=datesV().filter(d=>hit(d.titre+" "+d.lieu+" "+typeLabel(d))).sort(sortDates).slice(0,6).map(d=>({g:"Dates",t:d.titre,s:frDay(d.date,{day:"numeric",month:"short"}),f:()=>{showTab("dates");view=new Date(d.date+"T12:00:00");view.setDate(1);render("dates");openSheet(d.date)}}));
@@ -1100,6 +1107,47 @@ document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("cmdk").hidden?openCmd():closeCmd();return}
  if(e.key==="Escape"){if(!$("cmdk").hidden)closeCmd();else if(!$("panel").hidden&&$("sheet2").hidden&&$("sheet").hidden)closePanel();["addpop","morepop"].forEach(i=>$(i).hidden=true)}
 });
+
+
+/* ============ Liste de courses ============ */
+let COURSES_ERR="";
+const CCATS=["Matos","Merch","Déplacement","Boissons et repas","Studio","Autre"];
+CCATS.forEach(c=>{const o=el("option",c);o.value=c;$("cq-cat").append(o)});
+const coursesV=()=>data.courses.filter(c=>(c.qui||"BIT")===curView());
+async function saveCourse(patch,id){
+ const old=id?data.courses.find(x=>x.id===id)||{}:{};
+ const row={item:"",quantite:"",categorie:"Autre",qui:curView(),achete:"",achete_par:"",achete_at:"",...old,...patch};
+ return db.collection("courses").doc(id).set(row);
+}
+function renderCourses(){
+ const box=$("l-courses");if(!box)return;
+ $("courses-msg").textContent=COURSES_ERR;box.textContent="";
+ const all=coursesV(),todo=all.filter(c=>c.achete!=="1"),done=all.filter(c=>c.achete==="1");
+ if(loaded.courses&&!all.length&&!COURSES_ERR)box.append(el("p","La liste de "+VLABEL[curView()]+" est vide. Ajoutez un article ci-dessus.","meta"));
+ CCATS.forEach(cat=>{
+  const rows=todo.filter(c=>(CCATS.includes(c.categorie)?c.categorie:"Autre")===cat);if(!rows.length)return;
+  const g=el("div",null,"card");g.append(el("h2",cat+" · "+rows.length));rows.forEach(c=>g.append(courseRow(c)));box.append(g);
+ });
+ if(done.length){
+  const g=el("div",null,"card"),h=el("h2","Dans le panier · "+done.length);const cl=el("button","Vider les achetés");cl.type="button";cl.style.cssText="float:right;font-size:12px;padding:3px 9px";
+  cl.onclick=async()=>{if(!cl.classList.contains("armed")){cl.classList.add("armed");cl.textContent="Confirmer";return}try{for(const c of done)await db.collection("courses").doc(c.id).delete();toast("Panier vidé")}catch(e){toast("Suppression impossible.")}};
+  h.prepend(cl);g.append(h);done.forEach(c=>g.append(courseRow(c)));box.append(g);
+ }
+}
+function courseRow(c){
+ const done=c.achete==="1",r=el("div",null,"trow crow"+(done?" done":""));r.style.setProperty("--bc","#3a3d43");
+ const ck=el("button",done?"✓":"","ck"+(done?" on":""));ck.type="button";ck.setAttribute("aria-label",done?"Remettre dans la liste":"Marquer comme acheté");
+ ck.onclick=async()=>{try{await saveCourse(done?{achete:"",achete_par:"",achete_at:""}:{achete:"1",achete_par:ME||"",achete_at:new Date().toISOString()},c.id)}catch(e){toast("Action impossible. Réessayez.")}};
+ const mid=el("div",null,"tmid"),t=el("div",c.item,"tt");t.title="Cliquer pour modifier";
+ t.onclick=()=>{if(done)return;const i=el("input");i.value=c.item;i.maxLength=120;i.setAttribute("aria-label","Modifier l'article");t.replaceWith(i);i.focus();i.setSelectionRange(i.value.length,i.value.length);let ok=false;const fin=async()=>{if(ok)return;ok=true;const v=i.value.trim();if(v&&v!==c.item){try{await saveCourse({item:v},c.id)}catch(e){toast("Action impossible.")}}renderCourses()};i.onblur=fin;i.onkeydown=e=>{if(e.key==="Enter")fin();if(e.key==="Escape"){ok=true;renderCourses()}}};
+ const sub=el("div",null,"tsub");if(c.quantite)sub.append(el("span","× "+c.quantite));if(done&&c.achete_par)sub.append(el("span","acheté par "+c.achete_par));
+ mid.append(t);if(sub.children.length)mid.append(sub);
+ const x=el("button","✕");x.type="button";x.setAttribute("aria-label","Supprimer l'article");x.style.cssText="border:0;background:transparent;color:var(--muted);padding:2px 6px";
+ x.onclick=async()=>{if(!x.classList.contains("armed")){x.classList.add("armed");x.textContent="Supprimer ?";x.style.color="var(--danger)";return}try{await db.collection("courses").doc(c.id).delete()}catch(e){toast("Suppression impossible.")}};
+ r.append(ck,mid,x);return r;
+}
+$("cq").onsubmit=async e=>{e.preventDefault();const v=$("cq-in").value.trim();if(!v||!db)return;try{await saveCourse({item:v,quantite:$("cq-qty").value.trim(),categorie:$("cq-cat").value},null);$("cq-in").value="";$("cq-qty").value="";$("cq-in").focus()}catch(err){toast("Ajout impossible. Vérifiez la connexion.")}};
+$("tab-courses").onclick=()=>{showTab("courses");renderCourses()};
 
 /* ============ News musique électronique ============ */
 let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="hard";
@@ -1148,7 +1196,7 @@ $("tab-news").onclick=()=>{showTab("news");newsFromCache();loadNews()};
 /* ============ Compte et données partagées (Supabase) ============ */
 const SUPABASE_URL="https://kyiifhaxkppysksjlafl.supabase.co",SUPABASE_KEY="sb_publishable_vPycIr58nPLyUNFkDMxrMw_PI697SiS";
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const TABLE={dates:"qg_dates",comptes:"qg_comptes",tasks:"qg_tasks"},FIELDS={tasks:["titre","description","statut","priorite","echeance","responsable","bloque_raison","lien_id","source","done_at","done_by","updated_at"],dates:["titre","type","type_autre","qui","date","heure","lieu","adresse","notes","alertes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
+const TABLE={dates:"qg_dates",comptes:"qg_comptes",tasks:"qg_tasks",courses:"qg_courses"},FIELDS={courses:["item","quantite","categorie","qui","achete","achete_par","achete_at"],tasks:["titre","description","statut","priorite","echeance","responsable","bloque_raison","lien_id","source","done_at","done_by","updated_at"],dates:["titre","type","type_autre","qui","date","heure","lieu","adresse","notes","alertes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
 let reloaders=[],channels=[],bootedFor=null;
 function mkDb(){
  return{collection(kind){
@@ -1194,11 +1242,12 @@ async function boot(user){
   loaded[kind]=true;if(loaded.dates&&loaded.comptes){clearTimeout(timer);if($("status").textContent!=="Enregistré.")say("")}
   render(kind);
  },()=>{clearTimeout(timer);say("Impossible de charger les données.")}));
+ db.collection("courses").onSnapshot(s=>{data.courses=s.docs.map(d=>({...d.data(),id:d.id}));loaded.courses=true;COURSES_ERR="";renderCourses()},()=>{loaded.courses=true;COURSES_ERR="La liste n'est pas encore activée (lancez le SQL « courses.sql » dans Supabase).";renderCourses()});
  db.collection("tasks").onSnapshot(s=>{data.tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.tasks=true;TASKS_ERR="";render("tasks")},()=>{loaded.tasks=true;TASKS_ERR="Les tâches ne sont pas encore activées : lancez le SQL de l'étape 1 dans Supabase.";render("tasks")});
  renderViewBar();loadMembers();
  if(location.hash==="#bot"){showTab("bot");renderBot();loadHist()}else if(location.hash==="#taches")showTab("taches");
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";RES.acc={};RES.stats=[];RES.loaded=false;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];data.courses=[];ME="";RES.acc={};RES.stats=[];RES.loaded=false;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
