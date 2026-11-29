@@ -29,10 +29,10 @@ h1{font-size:28px;display:flex;align-items:center;gap:10px}h1 span{flex:1}h1 .ma
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
 .day{min-height:64px;padding:4px 1px;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;transition:transform .15s}
 .day:hover{transform:translateY(-3px) rotate(-2deg)}.day.out{opacity:.35}.day.today{border:2px solid var(--accent);font-weight:800}
-.day.has{background:var(--c);border-color:var(--c);color:var(--tc,#fff);font-weight:700}.day.today.has{border-color:var(--text)}
+.day.has{background:var(--c);border-color:var(--bc,var(--c));color:var(--tc,#fff);font-weight:700}.day.today.has{border-color:var(--text)}
 .day.sel{outline:3px solid var(--text);outline-offset:1px}.day .em{font-size:20px;line-height:1.2}.day .more{font-size:10px}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.legend>span{font-size:12px;padding:3px 9px;border-radius:2px;background:var(--c);color:var(--tc,#fff)}
-.ev{border-left:7px solid var(--c)}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:2px;padding:3px 10px;margin-bottom:6px;background:var(--c);color:var(--tc,#fff)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.legend>span{font-size:12px;padding:3px 9px;border-radius:2px;background:var(--c,#25272b);color:var(--tc,#ececee)}
+.ev{border-left:7px solid var(--bc,var(--accent))}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:2px;padding:3px 10px;margin-bottom:6px;background:var(--c);color:var(--tc,#fff)}
 .pop{position:fixed;top:55%;left:50%;font-size:26px;pointer-events:none;z-index:9;animation:pop 1.1s ease-out forwards}
 @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 h3{margin:16px 0 8px;font-size:16px}
@@ -72,23 +72,19 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:8px;font-size:13px}.sw i{display:block;height:44px;border:1px solid var(--line);border-radius:2px;margin-bottom:5px}.sw small{color:var(--muted)}
 .logobox{background:#0b0b0c;border:1px solid var(--line);border-radius:4px;padding:18px;margin-bottom:10px;display:grid;place-items:center}.logobox img{max-width:100%;width:340px;height:auto}
 @media(prefers-reduced-motion:reduce){.neon,.glow,.sweep{animation:none}}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;padding:14px 14px max(24px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(179,18,27,.25)}
+@media(min-width:760px){.sheet{align-items:center}.sheet-in{border-radius:4px;border-bottom:1px solid var(--line)}}
+.sh-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sh-head h2{flex:1;margin:0;font-size:20px}.sh-head button{min-width:42px;min-height:42px}
+fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;margin:0}fieldset.al legend{font-size:12px;color:var(--muted);padding:0 6px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text);margin:4px 12px 4px 0}.chk input{width:auto;margin:0}
+.who{display:inline-block;font-size:12px;font-weight:700;border-radius:2px;padding:3px 10px;margin:0 6px 6px 0;background:var(--c);color:var(--tc,#fff)}
+.ty{display:inline-block;font-size:12px;border-radius:2px;padding:3px 10px;margin-bottom:6px;background:#25272b;color:#ececee;border:1px solid var(--line)}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
 #auth .box{width:100%;max-width:380px}#auth .hero{min-height:0}.err{color:var(--danger)}
 #auth .acts{flex-wrap:wrap}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bit-mark" viewBox="0 0 600 600"><g transform="translate(30,16) scale(0.9)">
-<polygon fill="#f2f2f2" points="270.0,230.0 8.0,173.4 270.0,274.0"/>
-<polygon fill="#f2f2f2" points="270.0,276.0 24.0,224.2 270.0,320.0"/>
-<polygon fill="#f2f2f2" points="270.0,322.0 56.0,279.8 270.0,366.0"/>
-<polygon fill="#f2f2f2" points="270.0,368.0 98.0,338.4 270.0,412.0"/>
-<polygon fill="#f2f2f2" points="270.0,414.0 150.0,400.0 270.0,458.0"/>
-<polygon fill="#f2f2f2" points="330.0,230.0 592.0,173.4 330.0,274.0"/>
-<polygon fill="#f2f2f2" points="330.0,276.0 576.0,224.2 330.0,320.0"/>
-<polygon fill="#f2f2f2" points="330.0,322.0 544.0,279.8 330.0,366.0"/>
-<polygon fill="#f2f2f2" points="330.0,368.0 502.0,338.4 330.0,412.0"/>
-<polygon fill="#f2f2f2" points="330.0,414.0 450.0,400.0 330.0,458.0"/>
-<polygon fill="#d3121c" points="300,215 326,330 300,455 274,330"/>
-</g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bit-mark" viewBox="0 0 600 600"><g transform="translate(300 300) scale(1.2) translate(-293 -240)"><polygon fill="#d3121c" points="338.0,120.0 393.1,219.0 376.2,249.0 403.7,330.0 338.0,420.0 272.3,330.0 302.0,270.0 282.9,210.0"/><polygon fill="#f2f2f2" stroke="none" stroke-width="0" stroke-linejoin="miter" points="262.0,60.0 328.6,178.8 308.1,214.8 341.4,312.0 262.0,420.0 182.6,312.0 218.5,240.0 195.4,168.0"/></g></symbol></defs></svg>
 <div id="auth" hidden><div class="box">
  <div class="hero"><div class="big" style="width:64px;height:64px"><svg class="mark" viewBox="0 0 600 600" width="64" height="64"><use href="#bit-mark"/></svg></div><div class="txt"><b style="font-family:var(--display);letter-spacing:.05em;font-size:22px">BURN IT TWICE</b><div id="au-sub">Accès réservé au duo</div></div></div>
  <div class="card">
@@ -110,19 +106,7 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
   <div class="grid" id="cal"></div>
   <div class="legend" id="legend"></div>
  </div>
- <h3 id="day-title"></h3>
- <div id="day-list"></div>
- <button type="button" class="p" id="add-day" style="width:100%;margin-bottom:12px;padding:12px">➕ Ajouter une date ce jour-là</button>
- <div class="card"><h2 id="t-dates">Ajouter une date</h2><form id="f-dates">
-  <label class="full">Titre *<input name="titre" required maxlength="120"></label>
-  <label>Type<select name="type"><option>GIG</option><option>Training</option><option>Studio</option><option>Rendez-vous</option><option>Autre</option></select></label>
-  <label>Date *<input name="date" type="date" required></label>
-  <label>Heure<input name="heure" type="time"></label>
-  <label>Lieu<input name="lieu" maxlength="120" placeholder="Nom de la salle, du studio…"></label>
-  <label class="full">Adresse<input name="adresse" maxlength="200"></label>
-  <label class="full">Notes<textarea name="notes" maxlength="1000" placeholder="Balances, contact, cachet…"></textarea></label>
-  <div class="full acts"><button class="p" type="submit" disabled>Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
- </form></div>
+ <p class="meta" style="margin:0 0 6px">Touchez un jour pour voir ses dates ou en ajouter une.</p>
  <h3>Toutes les dates</h3>
  <div class="tabs"><button id="soon" class="p">À venir</button><button id="past">Passées</button></div>
  <div id="l-dates"></div>
@@ -156,10 +140,30 @@ a.go:hover .ico,a.go:focus-visible .ico{transform:scale(1.15) rotate(-8deg)}.go 
  <div class="two"><div class="card id1"><small>Identité 1</small><h2>House · Electro house</h2><p class="meta">Des grooves énergiques.</p></div><div class="card id2"><small>Identité 2</small><h2>Hard techno · Hard groove · Schranz</h2><p class="meta">Brut, tendu, hypnotique.</p></div></div>
  <div class="card"><h2>Univers</h2><div class="kw"><span>Berlin underground</span><span>Brutalisme</span><span>Entrepôts industriels</span><span>Béton et acier</span><span>Fumée</span><span>Lumière rouge d'urgence</span><span>Cyberpunk</span><span>Le feu comme renaissance</span><span>Écrans CRT</span><span>Glitch</span></div></div>
  <div class="card"><h2>Palette</h2><div class="sw"><div><i style="background:#0b0b0c"></i>Noir profond<br><small>#0B0B0C</small></div><div><i style="background:#2a2b2e"></i>Graphite<br><small>#2A2B2E</small></div><div><i style="background:#b8bcc4"></i>Argent métal<br><small>#B8BCC4</small></div><div><i style="background:#f2f2f2"></i>Blanc<br><small>#F2F2F2</small></div><div><i style="background:#b3121b"></i>Rouge sang<br><small>#B3121B · avec parcimonie</small></div></div><p class="meta">Typographie : Anton (condensée, majuscules, brutaliste).</p></div>
+ <div class="card"><h2>Alertes sur cet appareil</h2><div id="push-box" class="meta" style="white-space:normal">Vérification…</div></div>
  <div class="card"><h2>Logo</h2><div class="logobox"><img id="logo-prev" alt="Logo Burn It Twice" src=""></div>
   <div class="acts" style="flex-wrap:wrap"><button type="button" id="dl-png-w" class="p">PNG blanc</button><button type="button" id="dl-png-b">PNG noir</button><button type="button" id="dl-svg">SVG (vectoriel)</button><button type="button" id="dl-av">Avatar réseaux</button></div>
   <p class="meta" style="white-space:normal">PNG sur fond transparent : blanc pour les fonds sombres, noir pour les fonds clairs. L'avatar est carré (1080 px) pour les photos de profil. Si un téléchargement ne démarre pas, appuyez longuement sur l'image du logo pour l'enregistrer.</p></div>
 </section>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-in">
+ <div class="sh-head"><h2 id="sheet-title"></h2><button type="button" id="sheet-x" aria-label="Fermer">✕</button></div>
+ <div id="day-list"></div>
+ <div class="card"><h2 id="t-dates">Ajouter une date</h2><form id="f-dates">
+  <label class="full">Titre *<input name="titre" required maxlength="120"></label>
+  <label>Qui ?<select name="qui"><option value="BIT">Burn It Twice</option><option value="Nath">Nath</option><option value="Cooks">Cooks</option></select></label>
+  <label>Type<select name="type"><option>GIG</option><option>Training</option><option>Studio</option><option>Rendez-vous</option><option>Autre</option></select></label>
+  <label class="full" id="autre-wrap" hidden>Précisez (type « Autre ») *<input name="type_autre" maxlength="60" placeholder="Shooting, interview, achat matos…"></label>
+  <label>Date *<input name="date" type="date" required></label>
+  <label>Heure<input name="heure" type="time"></label>
+  <label>Lieu<input name="lieu" maxlength="120" placeholder="Nom de la salle, du studio…"></label>
+  <label class="full">Adresse<input name="adresse" maxlength="200"></label>
+  <fieldset class="full al"><legend>🔔 M'alerter (notification)</legend>
+   <label class="chk"><input type="checkbox" name="al" value="0">À l'heure</label><label class="chk"><input type="checkbox" name="al" value="15">15 min avant</label><label class="chk"><input type="checkbox" name="al" value="60">1 h avant</label><label class="chk"><input type="checkbox" name="al" value="180">3 h avant</label><label class="chk"><input type="checkbox" name="al" value="1440">1 jour avant</label><label class="chk"><input type="checkbox" name="al" value="10080">1 semaine avant</label>
+   <div class="meta" style="white-space:normal">Sans heure précise, le calcul part de 9 h. Les deux téléphones reçoivent l'alerte, à condition d'avoir activé les alertes (onglet Infos).</div></fieldset>
+  <label class="full">Notes<textarea name="notes" maxlength="1000" placeholder="Balances, contact, cachet…"></textarea></label>
+  <div class="full acts"><button class="p" type="submit" disabled>Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
+ </form></div>
+</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -170,6 +174,10 @@ const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textConten
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const say=t=>$("status").textContent=t;
 
+const QUI={BIT:["linear-gradient(135deg,#8e9096,#3a3d43)","#fff","Burn It Twice","#6b6e75"],Nath:["#b3121b","#fff","Nath","#b3121b"],Cooks:["#f2f2f2","#0b0b0c","Cooks","#f2f2f2"]};
+const quiOf=r=>QUI[r&&r.qui]||QUI.BIT;
+const typeLabel=r=>r.type==="Autre"&&r.type_autre?"Autre : "+r.type_autre:r.type;
+const ALERT_LABELS={"0":"à l'heure","15":"15 min avant","60":"1 h avant","180":"3 h avant","1440":"1 jour avant","10080":"1 semaine avant"};
 const TYPES={"GIG":["PLATINE","#b3121b","#fff"],"Training":["💪","#e4e4e7","#0b0b0c"],"Studio":["🎧","#3a3d43","#fff"],"Rendez-vous":["🤝","#6b6e75","#fff"],"Autre":["⭐","#25272b","#fff"]};
 const DECK='<svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1" y="1" width="30" height="22" rx="3" fill="#d9d6e3" stroke="#14111c" stroke-width="1.5"/><circle cx="13" cy="12" r="9" fill="#14111c"/><circle cx="13" cy="12" r="6" fill="none" stroke="#6d6880" stroke-width=".8"/><circle cx="13" cy="12" r="3" fill="#ffb703"/><circle cx="13" cy="12" r=".9" fill="#14111c"/><circle cx="27" cy="6" r="2" fill="#14111c"/><path d="M27 6V13L20 17" fill="none" stroke="#14111c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sym(v,c){const e=el("span",v==="PLATINE"?null:v,c);if(v==="PLATINE"){const i=el("span",null,"deck");i.innerHTML=DECK;e.append(i)}return e}
@@ -203,15 +211,15 @@ function renderCal(){
   const d=new Date(y,m,1-lead+i,12),k=ymd(d),evs=data.dates.filter(r=>r.date===k).sort(sortDates);
   const b=el("button",null,"day"+(d.getMonth()!==m?" out":"")+(k===today()?" today":"")+(k===selected?" sel":"")+(evs.length?" has":""));
   b.type="button";b.append(el("span",d.getDate()));
-  if(evs.length){const main=evs.find(r=>r.type==="GIG")||evs[0];b.style.setProperty("--c",typeOf(main.type)[1]);b.style.setProperty("--tc",typeOf(main.type)[2]);b.append(sym(typeOf(main.type)[0],"em"));if(evs.length>1)b.append(el("span","+"+(evs.length-1),"more"))}
-  b.setAttribute("aria-label",frDay(k)+(evs.length?" : "+evs.map(r=>r.type+" "+r.titre).join(", "):""));
+  if(evs.length){const main=evs.find(r=>r.type==="GIG")||evs[0];const q=quiOf(main);b.style.setProperty("--c",q[0]);b.style.setProperty("--tc",q[1]);b.style.setProperty("--bc",q[3]);b.append(sym(typeOf(main.type)[0],"em"));if(evs.length>1)b.append(el("span","+"+(evs.length-1),"more"))}
+  b.setAttribute("aria-label",frDay(k)+(evs.length?" : "+evs.map(r=>typeLabel(r)+" "+r.titre).join(", "):""));
   b.setAttribute("aria-pressed",k===selected);
-  b.onclick=()=>{selected=k;view.setFullYear(d.getFullYear(),d.getMonth(),1);if(!editing.dates)$("f-dates").elements.date.value=k;renderCal();renderDay()};
+  b.onclick=()=>{view.setFullYear(d.getFullYear(),d.getMonth(),1);openSheet(k)};
   g.append(b);
  }
 }
 function renderDay(){
- $("day-title").textContent="📌 "+frDay(selected);
+ $("sheet-title").textContent=frDay(selected);
  const box=$("day-list");box.textContent="";
  const evs=data.dates.filter(r=>r.date===selected).sort(sortDates);
  if(!evs.length)box.append(el("p",loaded.dates?"Rien de prévu ce jour-là.":"","meta"));
@@ -245,12 +253,15 @@ function safeLink(v){
 function card(kind,r){
   const c=el("div",null,"card item");
   if(kind==="dates"){
-   c.className="card item ev";c.style.setProperty("--c",typeOf(r.type)[1]);
-   const bd=sym(typeOf(r.type)[0],"badge");bd.style.setProperty("--tc",typeOf(r.type)[2]);bd.append(" "+r.type);c.append(bd,el("br"));
+   c.className="card item ev";const q=quiOf(r);c.style.setProperty("--bc",q[3]);
+   const wh=el("span",q[2],"who");wh.style.setProperty("--c",q[0]);wh.style.setProperty("--tc",q[1]);
+   const bd=sym(typeOf(r.type)[0],"ty");bd.append(" "+typeLabel(r));c.append(wh,bd,el("br"));
    const d=new Date(r.date+"T12:00:00");
    c.append(el("b",r.titre));
    c.append(el("div",[isNaN(d)?r.date:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),r.heure].filter(Boolean).join(" · "),"meta"));
    if(r.lieu||r.adresse)c.append(el("div","📍 "+[r.lieu,r.adresse].filter(Boolean).join(", "),"meta"));
+   const al=String(r.alertes||"").split(",").filter(Boolean).map(v=>ALERT_LABELS[v]).filter(Boolean);
+   if(al.length)c.append(el("div","🔔 "+al.join(" · "),"meta"));
   }else{
    c.append(el("b",r.service));
    if(r.identifiant)c.append(el("div",r.identifiant,"meta"));
@@ -258,7 +269,7 @@ function card(kind,r){
   }
   if(r.notes)c.append(el("div",r.notes,"meta"));
   const acts=el("div",null,"acts"),m=el("button","Modifier"),x=el("button","Supprimer");
-  m.onclick=()=>{const f=$("f-"+kind);editing[kind]=r.id;[...f.elements].forEach(i=>{if(i.name)i.value=r[i.name]??""});$("t-"+kind).textContent="Modifier";f.querySelector(".cancel").hidden=false;f.scrollIntoView({behavior:"smooth"})};
+  m.onclick=()=>{if(kind==="dates")openSheet(r.date,true);const f=$("f-"+kind);editing[kind]=r.id;[...f.elements].forEach(i=>{if(!i.name)return;if(i.type==="checkbox"){i.checked=String(r.alertes||"").split(",").includes(i.value)}else i.value=r[i.name]??""});if(kind==="dates")syncAutre();$("t-"+kind).textContent="Modifier";f.querySelector(".cancel").hidden=false;if(kind==="dates")$("sheet-title").scrollIntoView({block:"start"});else f.scrollIntoView({behavior:"smooth"})};
   x.onclick=async()=>{
    if(!x.classList.contains("armed")){x.classList.add("armed");x.textContent="Confirmer la suppression";return}
    try{await db.collection(kind).doc(r.id).delete();if(editing[kind]===r.id)reset(kind)}catch(e){say("Suppression impossible. Vérifiez vos droits d'accès et réessayez.")}
@@ -277,7 +288,8 @@ function tile(r){
  const d=el("details");base.className="";d.append(el("summary","Détails et modification"),base);base.querySelector("b").remove();
  t.append(g,chips,d);return t;
 }
-function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;f.querySelector(".cancel").hidden=true;$("t-"+kind).textContent=kind==="dates"?"Ajouter une date":"Ajouter un compte"}
+function syncAutre(){const on=$("f-dates").elements.type.value==="Autre";$("autre-wrap").hidden=!on;$("f-dates").elements.type_autre.required=on}
+function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;if(kind==="dates")syncAutre();f.querySelector(".cancel").hidden=true;$("t-"+kind).textContent=kind==="dates"?"Ajouter une date":"Ajouter un compte"}
 ["dates","comptes"].forEach(kind=>{
  const f=$("f-"+kind);
  f.oninput=e=>e.target.setCustomValidity("");
@@ -286,12 +298,13 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;f.querySe
   e.preventDefault();if(!db)return;
   const b=f.querySelector("[type=submit]");b.disabled=true;
   const row=Object.fromEntries(new FormData(f));
+  if(kind==="dates"){row.alertes=[...f.querySelectorAll("[name=al]:checked")].map(i=>i.value).join(",");delete row.al;if(row.type!=="Autre")row.type_autre=""}
   if(kind==="comptes"&&row.lien.trim()){
    const url=safeLink(row.lien);
    if(!url){say("Lien non valide : collez une adresse web en https://.");f.elements.lien.setCustomValidity("Adresse web en https:// attendue");f.elements.lien.reportValidity();b.disabled=false;return}
    row.lien=url;
   }
-  try{const col=db.collection(kind);await (editing[kind]?col.doc(editing[kind]):col.doc()).set(row);reset(kind);say("Enregistré.");
+  try{const col=db.collection(kind);await (editing[kind]?col.doc(editing[kind]):col.doc()).set(row);reset(kind);say("Enregistré.");if(kind==="dates")closeSheet();
    if(kind==="dates"){selected=row.date;view=new Date(row.date+"T12:00:00");view.setDate(1);render("dates");party(typeOf(row.type)[0])}}
   catch(err){say("Enregistrement impossible. Vérifiez votre connexion et réessayez.")}
   b.disabled=false;
@@ -299,41 +312,70 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;f.querySe
  $("tab-"+kind).onclick=()=>showTab(kind);
 });
 function showTab(kind){["dates","comptes","news","infos"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""})}
+function openSheet(k,keep){selected=k;const f=$("f-dates");if(!keep)reset("dates");if(!editing.dates)f.elements.date.value=k;renderCal();renderDay();$("sheet").hidden=false;document.body.style.overflow="hidden";$("sheet").querySelector(".sheet-in").scrollTop=0}
+function closeSheet(){$("sheet").hidden=true;document.body.style.overflow="";reset("dates")}
+$("sheet-x").onclick=closeSheet;$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+$("f-dates").elements.type.onchange=syncAutre;
 const shift=n=>{view.setMonth(view.getMonth()+n);renderCal()};
 $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
-$("now").onclick=()=>{selected=today();view=new Date(selected+"T12:00:00");view.setDate(1);renderCal();renderDay()};
-$("add-day").onclick=()=>{reset("dates");const f=$("f-dates");f.elements.date.value=selected;f.scrollIntoView({behavior:"smooth"});f.elements.titre.focus({preventScroll:true})};
-Object.entries(TYPES).forEach(([n,[e,c,tc]])=>{const t=sym(e);t.append(" "+n);t.style.setProperty("--c",c);t.style.setProperty("--tc",tc);$("legend").append(t)});
+$("now").onclick=()=>{selected=today();view=new Date(selected+"T12:00:00");view.setDate(1);renderCal()};
+Object.entries(TYPES).forEach(([n,[e]])=>{const t=sym(e);t.append(" "+n);$("legend").append(t)});
+Object.values(QUI).forEach(q=>{const t=el("span","● "+q[2]);t.style.setProperty("--c",q[0]);t.style.setProperty("--tc",q[1]);$("legend").append(t)});
 render("dates");
 ["soon","past"].forEach(id=>$(id).onclick=()=>{showPast=id==="past";$("soon").className=showPast?"":"p";$("past").className=showPast?"p":"";render("dates")});
 
 
 /* ============ Infos : logo (téléchargements générés dans l'appli) ============ */
-const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 750" width="720" height="750" role="img" aria-label="Burn It Twice">
-<g transform="translate(60,20)"><polygon fill="#f2f2f2" points="270.0,230.0 8.0,173.4 270.0,274.0"/>
-<polygon fill="#f2f2f2" points="270.0,276.0 24.0,224.2 270.0,320.0"/>
-<polygon fill="#f2f2f2" points="270.0,322.0 56.0,279.8 270.0,366.0"/>
-<polygon fill="#f2f2f2" points="270.0,368.0 98.0,338.4 270.0,412.0"/>
-<polygon fill="#f2f2f2" points="270.0,414.0 150.0,400.0 270.0,458.0"/>
-<polygon fill="#f2f2f2" points="330.0,230.0 592.0,173.4 330.0,274.0"/>
-<polygon fill="#f2f2f2" points="330.0,276.0 576.0,224.2 330.0,320.0"/>
-<polygon fill="#f2f2f2" points="330.0,322.0 544.0,279.8 330.0,366.0"/>
-<polygon fill="#f2f2f2" points="330.0,368.0 502.0,338.4 330.0,412.0"/>
-<polygon fill="#f2f2f2" points="330.0,414.0 450.0,400.0 330.0,458.0"/>
-<polygon fill="#d3121c" points="300,215 326,330 300,455 274,330"/></g>
-<path transform="translate(37.0,605)" d="M4.494140625 0.0V-101.40625H31.9775390625Q43.0400390625 -101.40625 48.08154296875 -96.01904296875Q53.123046875 -90.6318359375 53.123046875 -78.244140625V-73.8076171875Q53.123046875 -66.6630859375 50.55908203125 -62.2265625Q47.9951171875 -57.7900390625 42.751953125 -56.4072265625Q49.6083984375 -54.6787109375 51.94189453125 -48.31201171875Q54.275390625 -41.9453125 54.275390625 -32.7841796875Q54.275390625 -22.931640625 52.431640625 -15.556640625Q50.587890625 -8.181640625 45.748046875 -4.0908203125Q40.908203125 0.0 31.9775390625 0.0ZM24.314453125 -63.2060546875H28.462890625Q31.2861328125 -63.2060546875 32.0927734375 -65.3955078125Q32.8994140625 -67.5849609375 32.8994140625 -70.638671875V-80.8369140625Q32.8994140625 -85.734375 28.578125 -85.734375H24.314453125ZM26.3310546875 -17.861328125Q34.224609375 -17.861328125 34.224609375 -25.3515625V-38.02734375Q34.224609375 -42.3486328125 32.92822265625 -44.85498046875Q31.6318359375 -47.361328125 28.0595703125 -47.361328125H24.314453125V-17.9765625Q25.58203125 -17.861328125 26.3310546875 -17.861328125Z M86.4091796875 0.921875Q73.7333984375 0.921875 67.7412109375 -6.19384765625Q61.7490234375 -13.3095703125 61.7490234375 -27.1376953125V-101.40625H81.4541015625V-27.9443359375Q81.4541015625 -25.4091796875 81.7421875 -23.07568359375Q82.0302734375 -20.7421875 83.0673828125 -19.244140625Q84.1044921875 -17.74609375 86.4091796875 -17.74609375Q88.771484375 -17.74609375 89.80859375 -19.21533203125Q90.845703125 -20.6845703125 91.10498046875 -23.046875Q91.3642578125 -25.4091796875 91.3642578125 -27.9443359375V-101.40625H111.0693359375V-27.1376953125Q111.0693359375 -13.3095703125 105.0771484375 -6.19384765625Q99.0849609375 0.921875 86.4091796875 0.921875Z M120.84765625 0.0V-101.40625H151.9609375Q159.7392578125 -101.40625 163.71484375 -97.86279296875Q167.6904296875 -94.3193359375 169.04443359375 -87.95263671875Q170.3984375 -81.5859375 170.3984375 -73.0009765625Q170.3984375 -64.7041015625 168.29541015625 -59.7490234375Q166.1923828125 -54.7939453125 160.373046875 -52.892578125Q165.1552734375 -51.9130859375 167.08544921875 -48.13916015625Q169.015625 -44.365234375 169.015625 -38.373046875V0.0H149.0224609375V-39.6982421875Q149.0224609375 -44.134765625 147.20751953125 -45.20068359375Q145.392578125 -46.2666015625 141.359375 -46.2666015625V0.0ZM141.474609375 -63.83984375H146.3720703125Q150.578125 -63.83984375 150.578125 -73.0009765625Q150.578125 -78.935546875 149.65625 -80.779296875Q148.734375 -82.623046875 146.19921875 -82.623046875H141.474609375Z M179.08203125 0.0V-101.40625H199.939453125L209.2734375 -52.8349609375V-101.40625H228.86328125V0.0H209.04296875L198.90234375 -50.703125V0.0Z M270.5859375 0.0V-101.40625H290.17578125V0.0Z M308.9423828125 0.0V-81.931640625H296.900390625V-101.40625H341.265625V-81.931640625H329.2236328125V0.0Z M389.2685546875 0.0V-81.931640625H377.2265625V-101.40625H421.591796875V-81.931640625H409.5498046875V0.0Z M437.189453125 0.0 426.2998046875 -101.40625H446.1201171875L451.708984375 -37.3935546875L457.4130859375 -101.40625H476.3115234375L481.7275390625 -37.3935546875L487.1435546875 -101.40625H507.1943359375L496.1318359375 0.0H471.8173828125L466.7470703125 -48.8017578125L461.9072265625 0.0Z M514.322265625 0.0V-101.40625H533.912109375V0.0Z M567.6015625 0.921875Q556.5966796875 0.921875 549.88427734375 -5.9345703125Q543.171875 -12.791015625 543.171875 -25.12109375V-71.90625Q543.171875 -86.65625 549.02001953125 -94.4921875Q554.8681640625 -102.328125 568.0625 -102.328125Q575.2646484375 -102.328125 580.88232421875 -99.677734375Q586.5 -97.02734375 589.7265625 -91.75537109375Q592.953125 -86.4833984375 592.953125 -78.474609375V-60.958984375H572.787109375V-75.939453125Q572.787109375 -80.4912109375 571.634765625 -82.07568359375Q570.482421875 -83.66015625 568.0625 -83.66015625Q565.2392578125 -83.66015625 564.259765625 -81.61474609375Q563.2802734375 -79.5693359375 563.2802734375 -76.169921875V-25.4091796875Q563.2802734375 -21.203125 564.51904296875 -19.474609375Q565.7578125 -17.74609375 568.0625 -17.74609375Q570.6552734375 -17.74609375 571.72119140625 -19.8779296875Q572.787109375 -22.009765625 572.787109375 -25.4091796875V-43.673828125H593.18359375V-24.4873046875Q593.18359375 -11.1201171875 586.4423828125 -5.09912109375Q579.701171875 0.921875 567.6015625 0.921875Z M601.9248046875 0.0V-101.40625H642.4873046875V-81.81640625H622.5517578125V-62.0537109375H641.6806640625V-42.982421875H622.5517578125V-19.7626953125H643.8125V0.0Z" fill="#f2f2f2"/>
-<rect x="300.0" y="638" width="120" height="5" fill="#d3121c"/>
-</svg>`;
+const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 700" width="720" height="700" role="img" aria-label="Burn It Twice">
+<g transform="translate(60,30)"><polygon fill="#d3121c" points="338.0,120.0 393.1,219.0 376.2,249.0 403.7,330.0 338.0,420.0 272.3,330.0 302.0,270.0 282.9,210.0"/><polygon fill="#f2f2f2" stroke="none" stroke-width="0" stroke-linejoin="miter" points="262.0,60.0 328.6,178.8 308.1,214.8 341.4,312.0 262.0,420.0 182.6,312.0 218.5,240.0 195.4,168.0"/></g>
+<path transform="translate(37.0,605)" d="M4.494140625 0.0V-101.40625H31.9775390625Q43.0400390625 -101.40625 48.08154296875 -96.01904296875Q53.123046875 -90.6318359375 53.123046875 -78.244140625V-73.8076171875Q53.123046875 -66.6630859375 50.55908203125 -62.2265625Q47.9951171875 -57.7900390625 42.751953125 -56.4072265625Q49.6083984375 -54.6787109375 51.94189453125 -48.31201171875Q54.275390625 -41.9453125 54.275390625 -32.7841796875Q54.275390625 -22.931640625 52.431640625 -15.556640625Q50.587890625 -8.181640625 45.748046875 -4.0908203125Q40.908203125 0.0 31.9775390625 0.0ZM24.314453125 -63.2060546875H28.462890625Q31.2861328125 -63.2060546875 32.0927734375 -65.3955078125Q32.8994140625 -67.5849609375 32.8994140625 -70.638671875V-80.8369140625Q32.8994140625 -85.734375 28.578125 -85.734375H24.314453125ZM26.3310546875 -17.861328125Q34.224609375 -17.861328125 34.224609375 -25.3515625V-38.02734375Q34.224609375 -42.3486328125 32.92822265625 -44.85498046875Q31.6318359375 -47.361328125 28.0595703125 -47.361328125H24.314453125V-17.9765625Q25.58203125 -17.861328125 26.3310546875 -17.861328125Z M86.4091796875 0.921875Q73.7333984375 0.921875 67.7412109375 -6.19384765625Q61.7490234375 -13.3095703125 61.7490234375 -27.1376953125V-101.40625H81.4541015625V-27.9443359375Q81.4541015625 -25.4091796875 81.7421875 -23.07568359375Q82.0302734375 -20.7421875 83.0673828125 -19.244140625Q84.1044921875 -17.74609375 86.4091796875 -17.74609375Q88.771484375 -17.74609375 89.80859375 -19.21533203125Q90.845703125 -20.6845703125 91.10498046875 -23.046875Q91.3642578125 -25.4091796875 91.3642578125 -27.9443359375V-101.40625H111.0693359375V-27.1376953125Q111.0693359375 -13.3095703125 105.0771484375 -6.19384765625Q99.0849609375 0.921875 86.4091796875 0.921875Z M120.84765625 0.0V-101.40625H151.9609375Q159.7392578125 -101.40625 163.71484375 -97.86279296875Q167.6904296875 -94.3193359375 169.04443359375 -87.95263671875Q170.3984375 -81.5859375 170.3984375 -73.0009765625Q170.3984375 -64.7041015625 168.29541015625 -59.7490234375Q166.1923828125 -54.7939453125 160.373046875 -52.892578125Q165.1552734375 -51.9130859375 167.08544921875 -48.13916015625Q169.015625 -44.365234375 169.015625 -38.373046875V0.0H149.0224609375V-39.6982421875Q149.0224609375 -44.134765625 147.20751953125 -45.20068359375Q145.392578125 -46.2666015625 141.359375 -46.2666015625V0.0ZM141.474609375 -63.83984375H146.3720703125Q150.578125 -63.83984375 150.578125 -73.0009765625Q150.578125 -78.935546875 149.65625 -80.779296875Q148.734375 -82.623046875 146.19921875 -82.623046875H141.474609375Z M179.08203125 0.0V-101.40625H199.939453125L209.2734375 -52.8349609375V-101.40625H228.86328125V0.0H209.04296875L198.90234375 -50.703125V0.0Z M270.5859375 0.0V-101.40625H290.17578125V0.0Z M308.9423828125 0.0V-81.931640625H296.900390625V-101.40625H341.265625V-81.931640625H329.2236328125V0.0Z M389.2685546875 0.0V-81.931640625H377.2265625V-101.40625H421.591796875V-81.931640625H409.5498046875V0.0Z M437.189453125 0.0 426.2998046875 -101.40625H446.1201171875L451.708984375 -37.3935546875L457.4130859375 -101.40625H476.3115234375L481.7275390625 -37.3935546875L487.1435546875 -101.40625H507.1943359375L496.1318359375 0.0H471.8173828125L466.7470703125 -48.8017578125L461.9072265625 0.0Z M514.322265625 0.0V-101.40625H533.912109375V0.0Z M567.6015625 0.921875Q556.5966796875 0.921875 549.88427734375 -5.9345703125Q543.171875 -12.791015625 543.171875 -25.12109375V-71.90625Q543.171875 -86.65625 549.02001953125 -94.4921875Q554.8681640625 -102.328125 568.0625 -102.328125Q575.2646484375 -102.328125 580.88232421875 -99.677734375Q586.5 -97.02734375 589.7265625 -91.75537109375Q592.953125 -86.4833984375 592.953125 -78.474609375V-60.958984375H572.787109375V-75.939453125Q572.787109375 -80.4912109375 571.634765625 -82.07568359375Q570.482421875 -83.66015625 568.0625 -83.66015625Q565.2392578125 -83.66015625 564.259765625 -81.61474609375Q563.2802734375 -79.5693359375 563.2802734375 -76.169921875V-25.4091796875Q563.2802734375 -21.203125 564.51904296875 -19.474609375Q565.7578125 -17.74609375 568.0625 -17.74609375Q570.6552734375 -17.74609375 571.72119140625 -19.8779296875Q572.787109375 -22.009765625 572.787109375 -25.4091796875V-43.673828125H593.18359375V-24.4873046875Q593.18359375 -11.1201171875 586.4423828125 -5.09912109375Q579.701171875 0.921875 567.6015625 0.921875Z M601.9248046875 0.0V-101.40625H642.4873046875V-81.81640625H622.5517578125V-62.0537109375H641.6806640625V-42.982421875H622.5517578125V-19.7626953125H643.8125V0.0Z" fill="#f2f2f2"/><rect x="300.0" y="638" width="120" height="5" fill="#d3121c"/></svg>`;
 const logoVariant=(dark,bg)=>{let t=LOGO_SVG.replace(/<rect width="\d+" height="\d+" fill="[^"]*"\/>/,"");if(dark)t=t.replace(/#f2f2f2/g,"#0b0b0c").replace(/#d3121c/g,"#b3121b");return t};
 const saveBlob=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
 function svgToPng(svg,w,bg){return new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));im.onload=()=>{const r=im.height/im.width,c=document.createElement("canvas");c.width=w;c.height=Math.round(w*r);const x=c.getContext("2d");if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(),"image/png")};im.onerror=ko;im.src=u})}
-function avatarSvg(){const mk=document.getElementById("bit-mark").innerHTML;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="1080" height="1080"><rect width="600" height="600" fill="#0b0b0c"/><g transform="translate(60,40) scale(0.8)">'+mk.replace(/<g transform="[^"]*">/,"<g>")+'</g></svg>'}
+const AVATAR_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="1000" height="1000" role="img" aria-label="Burn It Twice">
+<rect width="600" height="600" fill="#0b0b0c"/>
+<g transform="translate(60.0,30.0) scale(0.800)"><polygon fill="#d3121c" points="338.0,120.0 393.1,219.0 376.2,249.0 403.7,330.0 338.0,420.0 272.3,330.0 302.0,270.0 282.9,210.0"/><polygon fill="#f2f2f2" stroke="#0b0b0c" stroke-width="10" stroke-linejoin="miter" points="262.0,60.0 328.6,178.8 308.1,214.8 341.4,312.0 262.0,420.0 182.6,312.0 218.5,240.0 195.4,168.0"/></g></svg>`;
+function avatarSvg(){return AVATAR_SVG}
 $("logo-prev").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoVariant(false));
 $("dl-png-w").onclick=async()=>{try{saveBlob(await svgToPng(logoVariant(false),2400),"burn-it-twice-logo-blanc.png")}catch(e){say("Téléchargement impossible ici : appuyez longuement sur le logo pour l'enregistrer.")}};
 $("dl-png-b").onclick=async()=>{try{saveBlob(await svgToPng(logoVariant(true),2400),"burn-it-twice-logo-noir.png")}catch(e){say("Téléchargement impossible ici.")}};
 $("dl-svg").onclick=()=>saveBlob(new Blob([logoVariant(false)],{type:"image/svg+xml"}),"burn-it-twice-logo.svg");
 $("dl-av").onclick=async()=>{try{saveBlob(await svgToPng(avatarSvg(),1080),"burn-it-twice-avatar.png")}catch(e){say("Téléchargement impossible ici.")}};
-$("tab-infos").onclick=()=>showTab("infos");
+
+/* ============ Alertes push ============ */
+const VAPID_PUBLIC="BIE7d2NmjRr96CNXyGfBHlz2c_54CbDUaDnpluxZ8DD39nLiuvf-erGSiG1f7xWTMYa6PXl4QHoGqzfzRZk-_TM";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const b64u=t=>{const p="=".repeat((4-t.length%4)%4),r=atob((t+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const isStandalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+async function pushState(){
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return{ok:false,why:/iPhone|iPad/.test(navigator.userAgent)&&!isStandalone()?"Sur iPhone, installez d'abord l'appli sur l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez-la depuis son icône.":"Ce navigateur ne gère pas les notifications push."};
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
+ if(!reg)return{ok:false,why:"Le service d'alertes n'est pas prêt : rechargez la page, puis réessayez."};
+ return{ok:true,perm:Notification.permission,sub:await reg.pushManager.getSubscription(),reg};
+}
+async function enablePush(){
+ const st=await pushState();if(!st.ok){say(st.why);return}
+ if(await Notification.requestPermission()!=="granted"){say("Autorisation refusée. Rétablissez-la dans Réglages de l'iPhone > Notifications.");renderPush();return}
+ const sub=st.sub||await st.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}),j=sub.toJSON();
+ const r=await sb.from("push_subscriptions").upsert({user_id:(await sb.auth.getUser()).data.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,app:"qg",user_agent:navigator.userAgent.slice(0,200)},{onConflict:"endpoint"});
+ say(r.error?"Activation impossible : "+r.error.message:"Alertes activées sur cet appareil.");renderPush();
+}
+async function disablePush(){const st=await pushState();if(!st.ok||!st.sub)return;const ep=st.sub.endpoint;await st.sub.unsubscribe();await sb.from("push_subscriptions").delete().eq("endpoint",ep);say("Alertes désactivées sur cet appareil.");renderPush()}
+async function testPush(){const r=await sb.functions.invoke("send-push",{body:{test:true,app:"qg"}});say(r.error?"Test impossible : la fonction send-push n'est pas à jour ?":r.data&&r.data.sent?"Test envoyé : la notification arrive dans quelques secondes.":"Aucun appareil enregistré pour ce compte.")}
+function renderPush(){
+ const box=$("push-box");if(!box)return;
+ pushState().then(st=>{
+  box.textContent="";
+  if(!st.ok){box.append(st.why);return}
+  const row=el("div",null,"acts");row.style.flexWrap="wrap";
+  if(st.sub){box.append("Alertes activées sur cet appareil.");const t=el("button","Envoyer un test","p");t.type="button";t.onclick=testPush;const d=el("button","Désactiver");d.type="button";d.onclick=disablePush;row.append(t,d)}
+  else{box.append("Pas encore activées. Une fois activées, vous recevez les alertes choisies sur chaque date.");const a=el("button","Activer les alertes","p");a.type="button";a.onclick=enablePush;row.append(a)}
+  box.append(row);
+ });
+}
+$("tab-infos").onclick=()=>{showTab("infos");renderPush()};
+
 
 /* ============ News musique électronique ============ */
 let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="hard";
@@ -382,7 +424,7 @@ $("tab-news").onclick=()=>{showTab("news");newsFromCache();loadNews()};
 /* ============ Compte et données partagées (Supabase) ============ */
 const SUPABASE_URL="https://kyiifhaxkppysksjlafl.supabase.co",SUPABASE_KEY="sb_publishable_vPycIr58nPLyUNFkDMxrMw_PI697SiS";
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const TABLE={dates:"qg_dates",comptes:"qg_comptes"},FIELDS={dates:["titre","type","date","heure","lieu","adresse","notes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
+const TABLE={dates:"qg_dates",comptes:"qg_comptes"},FIELDS={dates:["titre","type","type_autre","qui","date","heure","lieu","adresse","notes","alertes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
 let reloaders=[],channels=[],bootedFor=null;
 function mkDb(){
  return{collection(kind){
@@ -398,7 +440,7 @@ function mkDb(){
     try{channels.push(sb.channel("qg-"+tb).on("postgres_changes",{event:"*",schema:"public",table:tb},load).subscribe())}catch(e){}
    },
    doc(id){
-    const clean=row=>Object.fromEntries(FIELDS[kind].map(k=>[k,row[k]??""]));
+    const clean=row=>{const o=Object.fromEntries(FIELDS[kind].map(k=>[k,row[k]??""]));if(kind==="dates"){o.alertes_sent="";if(!o.qui)o.qui="BIT"}return o};
     return{
      async set(row){
       const r=id?await sb.from(tb).update(clean(row)).eq("id",id).select():await sb.from(tb).insert(clean(row)).select();
