@@ -110,6 +110,7 @@ details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{curso
 <main>
 <h1><svg class="mark" viewBox="0 0 600 600" aria-hidden="true"><use href="#bit-mark"/></svg><span>BURN IT TWICE</span><button id="out" type="button" hidden>Déconnexion</button></h1>
 <div class="tabs"><button id="tab-dates" class="p">Agenda</button><button id="tab-taches">Tâches</button><button id="tab-bot">Bot<i id="bot-dot" class="dot" hidden></i></button><button id="tab-comptes">Comptes</button><button id="tab-news">News</button><button id="tab-infos">Infos</button></div>
+<div id="viewbar" class="chips2" hidden></div>
 <div id="status" role="status">Chargement…</div>
 
 <section id="v-dates">
@@ -219,6 +220,17 @@ details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{curso
 <script>
 const $=id=>document.getElementById(id);
 const data={dates:[],comptes:[],tasks:[]},editing={dates:null,comptes:null},loaded={};
+let ME="";
+var VIEW="mine";try{VIEW=localStorage.getItem("qg.view")||"mine"}catch(e){}
+const mineOk=w=>w==="BIT"||!w||w===ME;
+const scoped=()=>VIEW==="mine"&&!!ME;
+const tasksV=()=>scoped()?data.tasks.filter(t=>mineOk(t.responsable)):data.tasks;
+const datesV=()=>scoped()?data.dates.filter(d=>mineOk(d.qui||"BIT")):data.dates;
+function renderViewBar(){
+ const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=!ME;if(!ME)return;
+ v.append(el("span","Afficher :","meta"));
+ [["mine",ME+" + Burn It Twice"],["all","Tout le monde"]].forEach(([k,l])=>{const b=el("button",l,VIEW===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();render("dates");render("tasks")};v.append(b)});
+}
 let db=null,showPast=false;
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -239,7 +251,7 @@ let selected=today(),view=new Date(selected+"T12:00:00");view.setDate(1);
 
 function renderHero(){
  const h=$("hero");h.textContent="";
- const up=data.dates.filter(r=>r.date>=today()).sort(sortDates),n=up.find(r=>r.type==="GIG")||up[0];
+ const up=datesV().filter(r=>r.date>=today()).sort(sortDates),n=up.find(r=>r.type==="GIG")||up[0];
  const txt=el("div",null,"txt");
  if(n){
   const days=Math.round((new Date(n.date+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);
@@ -258,7 +270,7 @@ function renderCal(){
  ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(d=>g.append(el("div",d,"dow")));
  const y=view.getFullYear(),m=view.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7,total=Math.ceil((lead+new Date(y,m+1,0).getDate())/7)*7;
  for(let i=0;i<total;i++){
-  const d=new Date(y,m,1-lead+i,12),k=ymd(d),evs=data.dates.filter(r=>r.date===k).sort(sortDates);
+  const d=new Date(y,m,1-lead+i,12),k=ymd(d),evs=datesV().filter(r=>r.date===k).sort(sortDates);
   const b=el("button",null,"day"+(d.getMonth()!==m?" out":"")+(k===today()?" today":"")+(k===selected?" sel":"")+(evs.length?" has":""));
   b.type="button";b.append(el("span",d.getDate()));
   if(evs.length){const main=evs.find(r=>r.type==="GIG")||evs[0];const q=quiOf(main);b.style.setProperty("--c",q[0]);b.style.setProperty("--tc",q[1]);b.style.setProperty("--bc",q[3]);b.append(sym(typeOf(main.type)[0],"em"));if(evs.length>1)b.append(el("span","+"+(evs.length-1),"more"))}
@@ -271,7 +283,7 @@ function renderCal(){
 function renderDay(){
  $("sheet-title").textContent=frDay(selected);
  const box=$("day-list");box.textContent="";
- const evs=data.dates.filter(r=>r.date===selected).sort(sortDates);
+ const evs=datesV().filter(r=>r.date===selected).sort(sortDates);
  if(!evs.length)box.append(el("p",loaded.dates?"Rien de prévu ce jour-là.":"","meta"));
  evs.forEach(r=>box.append(card("dates",r)));
 }
@@ -284,7 +296,7 @@ function render(kind){
  if(kind==="tasks"){renderTasks();renderBot();return}
  if(kind==="dates"){renderHero();renderCal();renderDay()}
  const box=$("l-"+kind);box.textContent="";
- let rows=data[kind].slice();
+ let rows=kind==="dates"?datesV():data[kind].slice();
  if(kind==="dates"){
   const key=r=>String(r.date)+String(r.heure||"");
   rows=rows.filter(r=>showPast?r.date<today():r.date>=today()).sort((a,b)=>key(a).localeCompare(key(b))*(showPast?-1:1));
@@ -431,7 +443,7 @@ $("tab-infos").onclick=()=>{showTab("infos");renderPush()};
 
 
 /* ============ Toasts, membres, tâches, Bot Manager ============ */
-let ME="",TASKS_ERR="",tFilter="open",tEditing=null,botBusy=false;
+let TASKS_ERR="",tFilter="open",tEditing=null,botBusy=false;
 let tToast=0;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tToast);tToast=setTimeout(()=>e.classList.remove("on"),2600)}
 // ---- Superviseur : règles claires, aucune invention (même code dans l'appli et sur le serveur) ----
@@ -489,9 +501,9 @@ async function loadMembers(){
  try{
   const r=await sb.from("qg_members").select("*");if(r.error)return;
   const uid=(await sb.auth.getUser()).data.user.id,mine=r.data.find(m=>m.user_id===uid);
-  if(mine){ME=mine.nom;$("tq-who").value=ME;return}
+  if(mine){ME=mine.nom;$("tq-who").value=ME;renderViewBar();render("dates");render("tasks");return}
   const taken=r.data.map(m=>m.nom);
-  ["Nath","Cooks"].forEach(n=>{const b=$("who-"+n);b.disabled=taken.includes(n);b.onclick=async()=>{const x=await sb.from("qg_members").insert({user_id:uid,nom:n});if(x.error){$("who-msg").textContent="Impossible d'enregistrer : "+x.error.message;return}ME=n;$("who").hidden=true;$("tq-who").value=n;toast("Bienvenue "+n+" !");renderTasks()}});
+  ["Nath","Cooks"].forEach(n=>{const b=$("who-"+n);b.disabled=taken.includes(n);b.onclick=async()=>{const x=await sb.from("qg_members").insert({user_id:uid,nom:n});if(x.error){$("who-msg").textContent="Impossible d'enregistrer : "+x.error.message;return}ME=n;$("who").hidden=true;$("tq-who").value=n;toast("Bienvenue "+n+" !");renderViewBar();render("dates");render("tasks")}});
   if(taken.length<2)$("who").hidden=false;
  }catch(e){}
 }
@@ -512,10 +524,10 @@ function renderTasks(){
  const box=$("l-tasks");if(!box)return;
  const tf=$("tf");tf.textContent="";
  const F=[["open","Ouvertes"],["a_faire","À faire"],["en_cours","En cours"],["bloque","Bloquées"],["en_validation","En validation"],["termine","Terminées"],["mine","Mes tâches"]];
- F.forEach(([k,l])=>{const n=data.tasks.filter(t=>taskMatch(t,k)).length;const b=el("button",l+" "+n,tFilter===k?"p":"");b.type="button";b.onclick=()=>{tFilter=k;renderTasks()};tf.append(b)});
+ F.forEach(([k,l])=>{const n=tasksV().filter(t=>taskMatch(t,k)).length;const b=el("button",l+" "+n,tFilter===k?"p":"");b.type="button";b.onclick=()=>{tFilter=k;renderTasks()};tf.append(b)});
  $("tasks-msg").textContent=TASKS_ERR;
  box.textContent="";
- const rows=data.tasks.filter(t=>taskMatch(t,tFilter)).sort(tFilter==="termine"?(a,b)=>String(b.done_at).localeCompare(String(a.done_at)):taskSort);
+ const rows=tasksV().filter(t=>taskMatch(t,tFilter)).sort(tFilter==="termine"?(a,b)=>String(b.done_at).localeCompare(String(a.done_at)):taskSort);
  if(!rows.length){box.append(el("p",loaded.tasks&&!TASKS_ERR?(tFilter==="open"?"Rien à faire : tout est à jour. Ajoutez une tâche ci-dessus.":"Aucune tâche dans cette catégorie."):"","meta"));return}
  const today_=today();
  rows.forEach(t=>box.append(taskCard(t,today_)));
@@ -577,7 +589,7 @@ $("tab-taches").onclick=()=>{showTab("taches");renderTasks()};
 
 /* --- Bot Manager --- */
 const todayStr=()=>today();
-const getA=()=>analyse(data.tasks,data.dates,Date.now(),todayStr());
+const getA=()=>analyse(tasksV(),datesV(),Date.now(),todayStr());
 function plural(n,w){return n+" "+w+(n>1?"s":"")}
 function renderBot(){
  const box=$("b-brief");if(!box)return;
@@ -793,7 +805,7 @@ async function boot(user){
  loadMembers();
  if(location.hash==="#bot"){showTab("bot");renderBot();loadHist()}else if(location.hash==="#taches")showTab("taches");
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";if($("viewbar"))$("viewbar").hidden=true;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
