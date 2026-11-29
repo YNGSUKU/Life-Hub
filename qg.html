@@ -229,16 +229,17 @@ details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{curso
 const $=id=>document.getElementById(id);
 const data={dates:[],comptes:[],tasks:[]},editing={dates:null,comptes:null},loaded={};
 let ME="";
-var VIEW="mine";try{VIEW=localStorage.getItem("qg.view")||"mine"}catch(e){}
-if(VIEW!=="solo")VIEW="mine";
-const mineOk=w=>VIEW==="solo"?w===ME:(w==="BIT"||!w||w===ME);
-const scoped=()=>!!ME;
-const tasksV=()=>scoped()?data.tasks.filter(t=>mineOk(t.responsable)):data.tasks;
-const datesV=()=>scoped()?data.dates.filter(d=>mineOk(d.qui||"BIT")):data.dates;
+var VIEW="";try{VIEW=localStorage.getItem("qg.view")||""}catch(e){}
+if(!["Nath","Cooks","BIT"].includes(VIEW))VIEW="";
+const curView=()=>VIEW||ME||"BIT";
+const VLABEL={Nath:"Nath",Cooks:"Cooks",BIT:"Burn It Twice"};
+const scoped=()=>true;
+const tasksV=()=>data.tasks.filter(t=>curView()==="BIT"?(t.responsable==="BIT"||!t.responsable):t.responsable===curView());
+const datesV=()=>data.dates.filter(d=>(d.qui||"BIT")===curView());
 function renderViewBar(){
- const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=!ME;if(!ME)return;
+ const v=$("viewbar");if(!v)return;v.textContent="";v.hidden=false;
  v.append(el("span","Afficher :","meta"));
- [["mine",ME+" + Burn It Twice"],["solo",ME+" seul"]].forEach(([k,l])=>{const b=el("button",l,VIEW===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();render("dates");render("tasks")};v.append(b)});
+ ["Nath","Cooks","BIT"].forEach(k=>{const b=el("button",VLABEL[k],curView()===k?"p":"");b.type="button";b.onclick=()=>{VIEW=k;try{localStorage.setItem("qg.view",k)}catch(e){}renderViewBar();$("tq-who").value=k;render("dates");render("tasks")};v.append(b)});
 }
 let db=null,showPast=false;
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
@@ -385,7 +386,7 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;if(kind==
  $("tab-"+kind).onclick=()=>showTab(kind);
 });
 function showTab(kind){["dates","taches","bot","comptes","news","infos"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""})}
-function openSheet(k,keep){selected=k;const f=$("f-dates");if(!keep)reset("dates");if(!editing.dates)f.elements.date.value=k;renderCal();renderDay();$("sheet").hidden=false;document.body.style.overflow="hidden";$("sheet").querySelector(".sheet-in").scrollTop=0}
+function openSheet(k,keep){selected=k;const f=$("f-dates");if(!keep)reset("dates");if(!editing.dates){f.elements.date.value=k;f.elements.qui.value=curView()}renderCal();renderDay();$("sheet").hidden=false;document.body.style.overflow="hidden";$("sheet").querySelector(".sheet-in").scrollTop=0}
 function closeSheet(){$("sheet").hidden=true;document.body.style.overflow="";reset("dates")}
 $("sheet-x").onclick=closeSheet;$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
@@ -510,7 +511,7 @@ async function loadMembers(){
  try{
   const r=await sb.from("qg_members").select("*");if(r.error)return;
   const uid=(await sb.auth.getUser()).data.user.id,mine=r.data.find(m=>m.user_id===uid);
-  if(mine){ME=mine.nom;$("tq-who").value=ME;renderViewBar();render("dates");render("tasks");return}
+  if(mine){ME=mine.nom;$("tq-who").value=ME;renderViewBar();$("tq-who").value=curView();render("dates");render("tasks");return}
   const taken=r.data.map(m=>m.nom);
   ["Nath","Cooks"].forEach(n=>{const b=$("who-"+n);b.disabled=taken.includes(n);b.onclick=async()=>{const x=await sb.from("qg_members").insert({user_id:uid,nom:n});if(x.error){$("who-msg").textContent="Impossible d'enregistrer : "+x.error.message;return}ME=n;$("who").hidden=true;$("tq-who").value=n;toast("Bienvenue "+n+" !");renderViewBar();render("dates");render("tasks")}});
   if(taken.length<2)$("who").hidden=false;
@@ -614,14 +615,14 @@ function renderBot(){
  st.append(el("div",a.done+" tâche"+(a.done>1?"s":"")+" terminée"+(a.done>1?"s":"")+" sur "+a.total+" ("+pct+" %)"));
  const bar=el("div",null,"bar");bar.append(el("i"));bar.firstChild.style.width=pct+"%";st.append(bar);
  const cols=el("div",null,"cols");
- (scoped()?(VIEW==="solo"?[[ME,ME]]:[[ME,ME],["BIT","Burn It Twice"],["","Sans responsable"]]):[["Nath","Nath"],["Cooks","Cooks"],["BIT","Burn It Twice"],["","Sans responsable"]]).forEach(([k,l])=>{
+ (curView()==="BIT"?[["BIT","Burn It Twice"],["","Sans responsable"]]:[[curView(),curView()]]).forEach(([k,l])=>{
   const list=a.byWho[k]||[],late=list.filter(t=>t.echeance&&t.echeance<t0).length,bl=list.filter(t=>t.statut==="bloque").length;
   const d=el("div");d.append(el("b",l),el("div",plural(list.length,"tâche")+" ouverte"+(list.length>1?"s":"")),el("div",late?"⚠ "+late+" en retard":"✓ à jour"));if(bl)d.append(el("div","🔴 "+bl+" bloquée"+(bl>1?"s":"")));cols.append(d)});
  st.append(cols);
  if(a.upcoming.length){const up=el("div");up.style.marginTop="10px";up.append(el("b","Prochaines dates"));a.upcoming.slice(0,4).forEach(d=>up.append(el("div",frDay(d.date,{day:"numeric",month:"short"})+" · "+typeLabel(d)+" · "+d.titre,"meta")));st.append(up)}
  const reco=[];
  const nN=a.byWho.Nath.length,nC=a.byWho.Cooks.length;
- if(!scoped()&&Math.abs(nN-nC)>=4)reco.push("Répartition inégale : "+(nN>nC?"Nath":"Cooks")+" a "+Math.abs(nN-nC)+" tâches de plus que l'autre. Pensez à rééquilibrer.");
+ if(false)reco.push("Répartition inégale : "+(nN>nC?"Nath":"Cooks")+" a "+Math.abs(nN-nC)+" tâches de plus que l'autre. Pensez à rééquilibrer.");
  if(a.unassigned.length)reco.push(plural(a.unassigned.length,"tâche")+" sans responsable : attribuez-les pour qu'elles avancent.");
  if(a.noPrep.length)reco.push("Préparez le prochain GIG : créez les tâches de préparation (case à cocher dans le formulaire de date).");
  if(a.blocked.length)reco.push("Débloquez en priorité : "+a.blocked.slice(0,2).map(t=>t.titre).join(", ")+".");
@@ -902,10 +903,10 @@ async function boot(user){
   render(kind);
  },()=>{clearTimeout(timer);say("Impossible de charger les données.")}));
  db.collection("tasks").onSnapshot(s=>{data.tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.tasks=true;TASKS_ERR="";render("tasks")},()=>{loaded.tasks=true;TASKS_ERR="Les tâches ne sont pas encore activées : lancez le SQL de l'étape 1 dans Supabase.";render("tasks")});
- loadMembers();
+ renderViewBar();loadMembers();
  if(location.hash==="#bot"){showTab("bot");renderBot();loadHist()}else if(location.hash==="#taches")showTab("taches");
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";RES.acc={};RES.stats=[];RES.loaded=false;if($("viewbar"))$("viewbar").hidden=true;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";RES.acc={};RES.stats=[];RES.loaded=false;NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
