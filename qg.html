@@ -80,6 +80,19 @@ fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;marg
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text);margin:4px 12px 4px 0}.chk input{width:auto;margin:0}
 .who{display:inline-block;font-size:12px;font-weight:700;border-radius:2px;padding:3px 10px;margin:0 6px 6px 0;background:var(--c);color:var(--tc,#fff)}
 .ty{display:inline-block;font-size:12px;border-radius:2px;padding:3px 10px;margin-bottom:6px;background:#25272b;color:#ececee;border:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2230;box-shadow:0 0 8px #ff2230;margin-left:6px;vertical-align:middle}
+.tq{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tq input{flex:1 1 180px;margin:0}.tq select{width:auto;margin:0}.tq button{white-space:nowrap}
+.tcard{border-left:6px solid var(--bc,#3a3d43)}.tcard.done b{text-decoration:line-through;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;border-radius:2px;padding:2px 8px;margin:0 6px 6px 0;background:#25272b;color:#ececee;border:1px solid var(--line)}.tag.red{background:#b3121b;border-color:#b3121b;color:#fff}.tag.sil{background:#e4e4e7;color:#0b0b0c;border-color:#e4e4e7}
+.tcard .acts select{width:auto;margin:0;padding:6px 8px;font-size:14px}.tcard .acts button{padding:6px 10px;font-size:14px}
+.brief{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;margin:0;color:var(--text)}.botcard{border-color:var(--accent);box-shadow:0 0 18px rgba(179,18,27,.2)}
+.al{padding:8px 10px;border-left:4px solid #b3121b;background:#1a1112;margin-bottom:6px;font-size:14px;border-radius:2px}.al.o{border-color:#e0a030;background:#1b1810}
+.bar{height:10px;background:#25272b;border-radius:2px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7d0e15,#ff2230)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.cols>div{border:1px solid var(--line);border-radius:2px;padding:8px;font-size:13px}.cols b{font-family:var(--display);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+.blog{max-height:340px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}.msg{padding:9px 11px;border-radius:2px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}.msg.u{align-self:flex-end;background:var(--accent);color:#fff}.msg.b{align-self:flex-start;background:#1d1d20;border:1px solid var(--line)}
+.prop{align-self:flex-start;border:1px dashed var(--accent);padding:9px 11px;border-radius:2px;font-size:14px;max-width:92%}.prop .acts{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#f2f2f2;color:#0b0b0c;font-weight:600;padding:10px 16px;border-radius:2px;z-index:60;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 0 18px rgba(179,18,27,.6);max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+details.h{border-top:1px solid var(--line);padding:8px 0}details.h summary{cursor:pointer;color:var(--text)}details.h pre{white-space:pre-wrap;font:13px/1.4 system-ui,sans-serif;margin:6px 0 0;color:var(--muted)}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
 #auth .box{width:100%;max-width:380px}#auth .hero{min-height:0}.err{color:var(--danger)}
 #auth .acts{flex-wrap:wrap}
@@ -96,7 +109,7 @@ fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;marg
 </div></div>
 <main>
 <h1><svg class="mark" viewBox="0 0 600 600" aria-hidden="true"><use href="#bit-mark"/></svg><span>BURN IT TWICE</span><button id="out" type="button" hidden>Déconnexion</button></h1>
-<div class="tabs"><button id="tab-dates" class="p">Agenda</button><button id="tab-comptes">Comptes</button><button id="tab-news">News</button><button id="tab-infos">Infos</button></div>
+<div class="tabs"><button id="tab-dates" class="p">Agenda</button><button id="tab-taches">Tâches</button><button id="tab-bot">Bot<i id="bot-dot" class="dot" hidden></i></button><button id="tab-comptes">Comptes</button><button id="tab-news">News</button><button id="tab-infos">Infos</button></div>
 <div id="status" role="status">Chargement…</div>
 
 <section id="v-dates">
@@ -110,6 +123,23 @@ fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;marg
  <h3>Toutes les dates</h3>
  <div class="tabs"><button id="soon" class="p">À venir</button><button id="past">Passées</button></div>
  <div id="l-dates"></div>
+</section>
+
+<section id="v-taches" hidden>
+ <form id="tq" class="tq"><input id="tq-in" placeholder="Nouvelle tâche… (Entrée pour ajouter)" maxlength="120" autocomplete="off"><select id="tq-who" aria-label="Responsable"><option value="">Sans resp.</option><option value="Nath">Nath</option><option value="Cooks">Cooks</option><option value="BIT">Les deux</option></select><button class="p" type="submit">Ajouter</button><button type="button" id="tq-more">Détails…</button></form>
+ <div class="chips2" id="tf"></div>
+ <div id="l-tasks"></div>
+ <p class="meta" id="tasks-msg" style="white-space:normal"></p>
+</section>
+
+<section id="v-bot" hidden>
+ <div class="card botcard"><h2>Briefing du jour</h2><pre id="b-brief" class="brief"></pre></div>
+ <div class="card"><h2>Alertes <span id="b-count"></span></h2><div id="b-alerts"></div></div>
+ <div class="card"><h2>État du collectif</h2><div id="b-state"></div></div>
+ <div class="card"><h2>Recommandations</h2><div id="b-reco" class="meta" style="white-space:normal"></div></div>
+ <div class="card"><h2>Parler au bot</h2><div id="b-chips" class="chips2"></div><div id="b-log" class="blog"></div>
+  <form id="b-form" class="tq"><input id="b-in" placeholder="Pose une question…" maxlength="300" autocomplete="off"><button class="p" type="submit">Envoyer</button></form><p class="meta" id="b-note" style="white-space:normal"></p></div>
+ <div class="card"><h2>Historique des briefings</h2><div id="b-hist" class="meta">…</div></div>
 </section>
 
 <section id="v-comptes" hidden>
@@ -153,6 +183,7 @@ fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;marg
   <label>Qui ?<select name="qui"><option value="BIT">Burn It Twice</option><option value="Nath">Nath</option><option value="Cooks">Cooks</option></select></label>
   <label>Type<select name="type"><option>GIG</option><option>Training</option><option>Studio</option><option>Rendez-vous</option><option>Autre</option></select></label>
   <label class="full" id="autre-wrap" hidden>Précisez (type « Autre ») *<input name="type_autre" maxlength="60" placeholder="Shooting, interview, achat matos…"></label>
+  <label class="full chk" id="prep-wrap" hidden style="margin:0"><input type="checkbox" name="prep" id="prep">Créer les tâches de préparation liées (visuel, logistique, horaires)</label>
   <label>Date *<input name="date" type="date" required></label>
   <label>Heure<input name="heure" type="time"></label>
   <label>Lieu<input name="lieu" maxlength="120" placeholder="Nom de la salle, du studio…"></label>
@@ -164,11 +195,30 @@ fieldset.al{border:1px solid var(--line);border-radius:2px;padding:8px 10px;marg
   <div class="full acts"><button class="p" type="submit" disabled>Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
  </form></div>
 </div></div>
+<div id="sheet2" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="t-tasks"><div class="sheet-in">
+ <div class="sh-head"><h2 id="t-tasks">Nouvelle tâche</h2><button type="button" id="sheet2-x" aria-label="Fermer">✕</button></div>
+ <form id="f-tasks">
+  <label class="full">Tâche *<input name="titre" required maxlength="140"></label>
+  <label class="full">Détails<textarea name="description" maxlength="1000" placeholder="Contexte, liens, précisions…"></textarea></label>
+  <label>Responsable<select name="responsable"><option value="">— Personne —</option><option value="Nath">Nath</option><option value="Cooks">Cooks</option><option value="BIT">Les deux</option></select></label>
+  <label>Priorité<select name="priorite"><option value="basse">Basse</option><option value="normale" selected>Normale</option><option value="haute">Haute</option><option value="urgente">Urgente</option></select></label>
+  <label>Échéance<input name="echeance" type="date"></label>
+  <label>Statut<select name="statut"><option value="a_faire">À faire</option><option value="en_cours">En cours</option><option value="bloque">Bloquée</option><option value="en_validation">En validation</option><option value="termine">Terminée</option></select></label>
+  <label class="full" id="bloq-wrap" hidden>Pourquoi est-ce bloqué ?<input name="bloque_raison" maxlength="160" placeholder="On attend le logo, la réponse de l'organisateur…"></label>
+  <label class="full">Liée à une date<select name="lien_id" id="t-lien"></select></label>
+  <div class="full acts"><button class="p" type="submit">Enregistrer</button><button type="button" class="cancel" hidden>Annuler</button></div>
+ </form>
+</div></div>
+<div id="who" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="who-t"><div class="sheet-in">
+ <h2 id="who-t">Qui es-tu ?</h2><p class="meta" style="white-space:normal">Pour attribuer les tâches et t'envoyer tes alertes. Tu ne le choisis qu'une fois.</p>
+ <div class="acts"><button type="button" class="p" id="who-Nath">Je suis Nath</button><button type="button" class="p" id="who-Cooks">Je suis Cooks</button></div><p class="meta" id="who-msg"></p>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const data={dates:[],comptes:[]},editing={dates:null,comptes:null},loaded={};
+const data={dates:[],comptes:[],tasks:[]},editing={dates:null,comptes:null},loaded={};
 let db=null,showPast=false;
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -231,6 +281,7 @@ function party(emoji){
 }
 
 function render(kind){
+ if(kind==="tasks"){renderTasks();renderBot();return}
  if(kind==="dates"){renderHero();renderCal();renderDay()}
  const box=$("l-"+kind);box.textContent="";
  let rows=data[kind].slice();
@@ -288,7 +339,7 @@ function tile(r){
  const d=el("details");base.className="";d.append(el("summary","Détails et modification"),base);base.querySelector("b").remove();
  t.append(g,chips,d);return t;
 }
-function syncAutre(){const on=$("f-dates").elements.type.value==="Autre";$("autre-wrap").hidden=!on;$("f-dates").elements.type_autre.required=on}
+function syncAutre(){const on=$("f-dates").elements.type.value==="Autre";$("autre-wrap").hidden=!on;$("f-dates").elements.type_autre.required=on;$("prep-wrap").hidden=!($("f-dates").elements.type.value==="GIG"&&!editing.dates)}
 function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;if(kind==="dates")syncAutre();f.querySelector(".cancel").hidden=true;$("t-"+kind).textContent=kind==="dates"?"Ajouter une date":"Ajouter un compte"}
 ["dates","comptes"].forEach(kind=>{
  const f=$("f-"+kind);
@@ -304,14 +355,15 @@ function reset(kind){const f=$("f-"+kind);f.reset();editing[kind]=null;if(kind==
    if(!url){say("Lien non valide : collez une adresse web en https://.");f.elements.lien.setCustomValidity("Adresse web en https:// attendue");f.elements.lien.reportValidity();b.disabled=false;return}
    row.lien=url;
   }
-  try{const col=db.collection(kind);await (editing[kind]?col.doc(editing[kind]):col.doc()).set(row);reset(kind);say("Enregistré.");if(kind==="dates")closeSheet();
+  try{const col=db.collection(kind),wasNew=!editing[kind],prep=kind==="dates"&&wasNew&&row.type==="GIG"&&f.elements.prep&&f.elements.prep.checked,newId=await (editing[kind]?col.doc(editing[kind]):col.doc()).set(row);reset(kind);say("Enregistré.");if(kind==="dates"){closeSheet();toast("Date enregistrée ✓")}else toast("Enregistré ✓");
+   if(prep&&newId){const t0=today(),who=row.qui==="BIT"?"BIT":row.qui;const mk=(txt,back)=>{let d=addDays(row.date,-back);if(d<t0)d=row.date<t0?t0:(row.date<addDays(t0,1)?row.date:addDays(t0,1));return saveTask({titre:txt+" : "+row.titre,echeance:d,responsable:who,source:"date",lien_id:newId},null)};try{await mk("Visuel et communication",7);await mk("Logistique (matos, transport)",3);await mk("Confirmer horaires et balance",2);toast("Date enregistrée + 3 tâches de préparation ✓")}catch(e){toast("Date enregistrée, mais les tâches n'ont pas pu être créées (SQL de l'étape 1 ?)")}}
    if(kind==="dates"){selected=row.date;view=new Date(row.date+"T12:00:00");view.setDate(1);render("dates");party(typeOf(row.type)[0])}}
   catch(err){say("Enregistrement impossible. Vérifiez votre connexion et réessayez.")}
   b.disabled=false;
  };
  $("tab-"+kind).onclick=()=>showTab(kind);
 });
-function showTab(kind){["dates","comptes","news","infos"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""})}
+function showTab(kind){["dates","taches","bot","comptes","news","infos"].forEach(k=>{$("v-"+k).hidden=k!==kind;$("tab-"+k).className=k===kind?"p":""})}
 function openSheet(k,keep){selected=k;const f=$("f-dates");if(!keep)reset("dates");if(!editing.dates)f.elements.date.value=k;renderCal();renderDay();$("sheet").hidden=false;document.body.style.overflow="hidden";$("sheet").querySelector(".sheet-in").scrollTop=0}
 function closeSheet(){$("sheet").hidden=true;document.body.style.overflow="";reset("dates")}
 $("sheet-x").onclick=closeSheet;$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
@@ -377,6 +429,273 @@ function renderPush(){
 $("tab-infos").onclick=()=>{showTab("infos");renderPush()};
 
 
+
+/* ============ Toasts, membres, tâches, Bot Manager ============ */
+let ME="",TASKS_ERR="",tFilter="open",tEditing=null,botBusy=false;
+let tToast=0;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tToast);tToast=setTimeout(()=>e.classList.remove("on"),2600)}
+// ---- Superviseur : règles claires, aucune invention (même code dans l'appli et sur le serveur) ----
+const PRIO_W = { urgente: 4, haute: 3, normale: 2, basse: 1 };
+const dayDiff = (a, b) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 864e5);
+const frShort = (d) => { const x = new Date(d + "T12:00:00Z"); return x.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }); };
+const whoTxt = (r) => r ? " (" + (r === "BIT" ? "les deux" : r) + ")" : " (sans responsable)";
+function analyse(tasks, dates, nowMs, today) {
+  const open = tasks.filter((t) => t.statut !== "termine");
+  const ageDays = (t) => t.updated_at ? (nowMs - Date.parse(t.updated_at)) / 864e5 : 0;
+  const late = open.filter((t) => t.echeance && t.echeance < today).map((t) => ({ ...t, days: dayDiff(today, t.echeance) })).sort((a, b) => b.days - a.days);
+  const dueToday = open.filter((t) => t.echeance === today);
+  const soon = open.filter((t) => t.echeance && t.echeance > today && dayDiff(t.echeance, today) <= 2);
+  const blocked = open.filter((t) => t.statut === "bloque");
+  const unassigned = open.filter((t) => !t.responsable);
+  const stale = open.filter((t) => t.statut === "en_cours" && ageDays(t) > 7);
+  const waiting = open.filter((t) => t.statut === "en_validation" && ageDays(t) > 3);
+  const upcoming = dates.filter((d) => d.date >= today && dayDiff(d.date, today) <= 30).sort((a, b) => (a.date + (a.heure || "")).localeCompare(b.date + (b.heure || "")));
+  const noPrep = upcoming.filter((d) => d.type === "GIG" && dayDiff(d.date, today) <= 21 && !tasks.some((t) => t.lien_id === d.id));
+  const score = (t) => (PRIO_W[t.priorite] || 2) * 10 + (t.echeance && t.echeance < today ? 50 + Math.min(dayDiff(today, t.echeance), 30) : t.echeance === today ? 40 : t.echeance && dayDiff(t.echeance, today) <= 2 ? 20 : 0) + (t.statut === "en_cours" ? 3 : 0);
+  const top = open.filter((t) => t.statut !== "bloque").sort((a, b) => score(b) - score(a)).slice(0, 3);
+  const alerts = [];
+  for (const t of late) alerts.push({ level: "rouge", kind: "retard", text: "En retard de " + t.days + " j : " + t.titre + whoTxt(t.responsable), id: t.id });
+  for (const t of blocked) alerts.push({ level: "rouge", kind: "bloque", text: "Bloquée : " + t.titre + (t.bloque_raison ? " — " + t.bloque_raison : "") + whoTxt(t.responsable), id: t.id });
+  for (const d of noPrep) alerts.push({ level: "orange", kind: "prep", text: "Le GIG du " + frShort(d.date) + " (" + d.titre + ") n'a aucune tâche de préparation." });
+  for (const t of waiting) alerts.push({ level: "orange", kind: "validation", text: "En attente de validation depuis plus de 3 jours : " + t.titre + whoTxt(t.responsable), id: t.id });
+  for (const t of stale) alerts.push({ level: "orange", kind: "stale", text: "Pas de mouvement depuis plus de 7 jours : " + t.titre + whoTxt(t.responsable), id: t.id });
+  for (const t of unassigned) alerts.push({ level: "orange", kind: "sans_resp", text: "Sans responsable : " + t.titre, id: t.id });
+  const byWho = { Nath: [], Cooks: [], BIT: [], "": [] };
+  for (const t of open) (byWho[t.responsable] || byWho[""]).push(t);
+  const total = tasks.length, done = tasks.filter((t) => t.statut === "termine").length;
+  return { open, late, dueToday, soon, blocked, unassigned, stale, waiting, upcoming, noPrep, top, alerts, byWho, total, done };
+}
+function briefingText(a, today) {
+  const L = ["Bonjour la bande !"];
+  if (a.top.length) {
+    L.push("Voici " + (a.top.length > 1 ? "les " + a.top.length + " priorités" : "la priorité") + " du jour :");
+    a.top.forEach((t, i) => L.push((i + 1) + ". " + t.titre + whoTxt(t.responsable) + (t.echeance ? " — " + (t.echeance < today ? "en retard" : t.echeance === today ? "pour aujourd'hui" : "pour le " + frShort(t.echeance)) : "")));
+  } else L.push("Aucune tâche ouverte pour le moment.");
+  const warn = a.alerts.filter((x) => x.level === "rouge").slice(0, 3);
+  if (warn.length) { L.push(""); L.push("Attention :"); warn.forEach((x) => L.push("• " + x.text)); }
+  const others = a.alerts.length - warn.length;
+  if (others > 0) L.push("(+ " + others + " autre" + (others > 1 ? "s" : "") + " point" + (others > 1 ? "s" : "") + " de suivi)");
+  const ev = a.upcoming.slice(0, 3);
+  if (ev.length) { L.push(""); L.push("À venir : " + ev.map((d) => frShort(d.date) + " " + (d.type === "Autre" && d.type_autre ? d.type_autre : d.type) + " " + d.titre).join(" ; ")); }
+  return L.join("\n");
+}
+
+const STATUTS=[["a_faire","À faire"],["en_cours","En cours"],["bloque","Bloquée"],["en_validation","En validation"],["termine","Terminée"]];
+const statLabel=v=>(STATUTS.find(x=>x[0]===v)||[0,v])[1];
+const PRIO_LABEL={basse:"Basse",normale:"Normale",haute:"Haute",urgente:"Urgente"};
+const whoLabel=r=>r==="BIT"?"Les deux":r||"Personne";
+const dueTxt=d=>d?frDay(d,{day:"numeric",month:"short"}):"";
+async function loadMembers(){
+ try{
+  const r=await sb.from("qg_members").select("*");if(r.error)return;
+  const uid=(await sb.auth.getUser()).data.user.id,mine=r.data.find(m=>m.user_id===uid);
+  if(mine){ME=mine.nom;$("tq-who").value=ME;return}
+  const taken=r.data.map(m=>m.nom);
+  ["Nath","Cooks"].forEach(n=>{const b=$("who-"+n);b.disabled=taken.includes(n);b.onclick=async()=>{const x=await sb.from("qg_members").insert({user_id:uid,nom:n});if(x.error){$("who-msg").textContent="Impossible d'enregistrer : "+x.error.message;return}ME=n;$("who").hidden=true;$("tq-who").value=n;toast("Bienvenue "+n+" !");renderTasks()}});
+  if(taken.length<2)$("who").hidden=false;
+ }catch(e){}
+}
+async function saveTask(patch,id){
+ const old=id?data.tasks.find(t=>t.id===id)||{}:{};
+ const row={titre:"",description:"",statut:"a_faire",priorite:"normale",echeance:"",responsable:"",bloque_raison:"",lien_id:"",source:"manuel",done_at:"",done_by:"",...old,...patch};
+ row.updated_at=new Date().toISOString();
+ if(row.statut==="termine"&&old.statut!=="termine"){row.done_at=row.updated_at;row.done_by=ME||""}
+ if(row.statut!=="termine"){row.done_at="";row.done_by=""}
+ if(row.statut!=="bloque")row.bloque_raison="";
+ return db.collection("tasks").doc(id).set(row);
+}
+function taskSort(a,b){
+ const ad=a.echeance||"9999",bd=b.echeance||"9999";
+ return ad.localeCompare(bd)||(PRIO_W[b.priorite]||2)-(PRIO_W[a.priorite]||2);
+}
+function renderTasks(){
+ const box=$("l-tasks");if(!box)return;
+ const tf=$("tf");tf.textContent="";
+ const F=[["open","Ouvertes"],["a_faire","À faire"],["en_cours","En cours"],["bloque","Bloquées"],["en_validation","En validation"],["termine","Terminées"],["mine","Mes tâches"]];
+ F.forEach(([k,l])=>{const n=data.tasks.filter(t=>taskMatch(t,k)).length;const b=el("button",l+" "+n,tFilter===k?"p":"");b.type="button";b.onclick=()=>{tFilter=k;renderTasks()};tf.append(b)});
+ $("tasks-msg").textContent=TASKS_ERR;
+ box.textContent="";
+ const rows=data.tasks.filter(t=>taskMatch(t,tFilter)).sort(tFilter==="termine"?(a,b)=>String(b.done_at).localeCompare(String(a.done_at)):taskSort);
+ if(!rows.length){box.append(el("p",loaded.tasks&&!TASKS_ERR?(tFilter==="open"?"Rien à faire : tout est à jour. Ajoutez une tâche ci-dessus.":"Aucune tâche dans cette catégorie."):"","meta"));return}
+ const today_=today();
+ rows.forEach(t=>box.append(taskCard(t,today_)));
+}
+function taskMatch(t,k){return k==="open"?t.statut!=="termine":k==="mine"?t.statut!=="termine"&&(t.responsable===ME||t.responsable==="BIT"):t.statut===k}
+function taskCard(t,today_){
+ const c=el("div",null,"card item tcard"+(t.statut==="termine"?" done":""));
+ const q=QUI[t.responsable];c.style.setProperty("--bc",t.statut==="bloque"?"#b3121b":q?q[3]:"#3a3d43");
+ c.append(el("b",t.titre),el("br"));
+ const late=t.echeance&&t.echeance<today_&&t.statut!=="termine";
+ const tags=el("div");
+ tags.append(el("span",statLabel(t.statut),"tag"+(t.statut==="bloque"?" red":t.statut==="termine"?"":" ")));
+ if(t.priorite&&t.priorite!=="normale")tags.append(el("span",PRIO_LABEL[t.priorite],"tag"+(t.priorite==="urgente"?" red":t.priorite==="haute"?" sil":"")));
+ if(t.echeance)tags.append(el("span",(late?"⚠ En retard · ":"📅 ")+dueTxt(t.echeance),"tag"+(late?" red":"")));
+ tags.append(el("span","👤 "+whoLabel(t.responsable),"tag"));
+ if(t.lien_id){const d=data.dates.find(x=>x.id===t.lien_id);if(d)tags.append(el("span","🔗 "+d.titre,"tag"))}
+ c.append(tags);
+ if(t.statut==="bloque"&&t.bloque_raison)c.append(el("div","Blocage : "+t.bloque_raison,"meta"));
+ if(t.description)c.append(el("div",t.description,"meta"));
+ if(t.statut==="termine"&&t.done_by)c.append(el("div","Terminée par "+t.done_by,"meta"));
+ const acts=el("div",null,"acts");acts.style.flexWrap="wrap";
+ if(t.statut!=="termine"){const ok=el("button","✓ Terminé","p");ok.type="button";ok.onclick=async()=>{try{await saveTask({statut:"termine"},t.id);toast("Tâche terminée ✓")}catch(e){toast("Action impossible. Réessayez.")}};acts.append(ok)}
+ const sel=document.createElement("select");sel.setAttribute("aria-label","Statut");STATUTS.forEach(([v,l])=>{const o=el("option",l);o.value=v;if(v===t.statut)o.selected=true;sel.append(o)});
+ sel.onchange=async()=>{if(sel.value==="bloque"){openTaskSheet(t,"bloque");return}try{await saveTask({statut:sel.value},t.id);toast("Statut : "+statLabel(sel.value))}catch(e){toast("Action impossible. Réessayez.")}};
+ const m=el("button","Modifier");m.type="button";m.onclick=()=>openTaskSheet(t);
+ const x=el("button","Supprimer");x.type="button";x.onclick=async()=>{if(!x.classList.contains("armed")){x.classList.add("armed");x.textContent="Confirmer la suppression";return}try{await db.collection("tasks").doc(t.id).delete();toast("Tâche supprimée")}catch(e){toast("Suppression impossible.")}};
+ acts.append(sel,m,x);c.append(acts);return c;
+}
+function fillLien(sel,cur){
+ sel.textContent="";const o=el("option","— Aucune —");o.value="";sel.append(o);
+ data.dates.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(d=>d.date>=addDays(today(),-30)||d.id===cur).forEach(d=>{const x=el("option",frDay(d.date,{day:"numeric",month:"short"})+" · "+d.titre);x.value=d.id;sel.append(x)});
+ sel.value=cur||"";
+}
+const addDays=(ymdStr,n)=>{const d=new Date(ymdStr+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d)};
+function syncBloq(){$("bloq-wrap").hidden=$("f-tasks").elements.statut.value!=="bloque"}
+function openTaskSheet(t,focus){
+ const f=$("f-tasks");f.reset();tEditing=t&&t.id?t.id:null;
+ fillLien($("t-lien"),t&&t.lien_id||"");
+ if(t){[...f.elements].forEach(i=>{if(i.name&&i.name!=="lien_id"&&t[i.name]!=null)i.value=t[i.name]})}
+ if(!t||!t.responsable){if(!tEditing&&ME)f.elements.responsable.value=ME}
+ $("t-tasks").textContent=tEditing?"Modifier la tâche":"Nouvelle tâche";f.querySelector(".cancel").hidden=!tEditing;
+ syncBloq();if(focus==="bloque"){f.elements.statut.value="bloque";syncBloq()}
+ $("sheet2").hidden=false;document.body.style.overflow="hidden";$("sheet2").querySelector(".sheet-in").scrollTop=0;
+}
+function closeTaskSheet(){$("sheet2").hidden=true;document.body.style.overflow=$("sheet").hidden?"":"hidden";tEditing=null}
+$("sheet2-x").onclick=closeTaskSheet;$("sheet2").onclick=e=>{if(e.target===$("sheet2"))closeTaskSheet()};
+$("f-tasks").querySelector(".cancel").onclick=closeTaskSheet;$("f-tasks").elements.statut.onchange=syncBloq;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet2").hidden)closeTaskSheet()});
+$("f-tasks").onsubmit=async e=>{
+ e.preventDefault();if(!db)return;const f=e.target,b=f.querySelector("[type=submit]");b.disabled=true;
+ const row=Object.fromEntries(new FormData(f));
+ if(row.statut==="bloque"&&!String(row.bloque_raison||"").trim()){f.elements.bloque_raison.setCustomValidity("Dites pourquoi c'est bloqué");f.elements.bloque_raison.reportValidity();f.elements.bloque_raison.oninput=()=>f.elements.bloque_raison.setCustomValidity("");b.disabled=false;return}
+ try{await saveTask({...row,titre:row.titre.trim(),source:tEditing?undefined:"manuel"},tEditing);closeTaskSheet();toast(tEditing?"Tâche mise à jour ✓":"Tâche ajoutée ✓")}catch(err){toast("Enregistrement impossible. Vérifiez la connexion.")}
+ b.disabled=false;
+};
+$("tq").onsubmit=async e=>{e.preventDefault();const v=$("tq-in").value.trim();if(!v||!db)return;try{await saveTask({titre:v,responsable:$("tq-who").value},null);$("tq-in").value="";toast("Tâche ajoutée ✓")}catch(err){toast("Ajout impossible. Vérifiez la connexion.")}};
+$("tq-more").onclick=()=>{const v=$("tq-in").value.trim();$("tq-in").value="";openTaskSheet({titre:v,responsable:$("tq-who").value})};
+$("tab-taches").onclick=()=>{showTab("taches");renderTasks()};
+
+/* --- Bot Manager --- */
+const todayStr=()=>today();
+const getA=()=>analyse(data.tasks,data.dates,Date.now(),todayStr());
+function plural(n,w){return n+" "+w+(n>1?"s":"")}
+function renderBot(){
+ const box=$("b-brief");if(!box)return;
+ const a=getA(),t0=todayStr();
+ box.textContent=briefingText(a,t0);
+ const al=$("b-alerts");al.textContent="";
+ $("b-count").textContent=a.alerts.length?"("+a.alerts.length+")":"";
+ $("bot-dot").hidden=!a.alerts.some(x=>x.level==="rouge");
+ if(!a.alerts.length)al.append(el("p","Aucune alerte. Tout est sous contrôle.","meta"));
+ a.alerts.forEach(x=>{const d=el("div",(x.level==="rouge"?"🔴 ":"🟠 ")+x.text,"al"+(x.level==="rouge"?"":" o"));if(x.id){d.style.cursor="pointer";d.onclick=()=>{tFilter="open";showTab("taches");renderTasks()}}al.append(d)});
+ const st=$("b-state");st.textContent="";
+ const pct=a.total?Math.round(a.done/a.total*100):0;
+ st.append(el("div",a.done+" tâche"+(a.done>1?"s":"")+" terminée"+(a.done>1?"s":"")+" sur "+a.total+" ("+pct+" %)"));
+ const bar=el("div",null,"bar");bar.append(el("i"));bar.firstChild.style.width=pct+"%";st.append(bar);
+ const cols=el("div",null,"cols");
+ [["Nath","Nath"],["Cooks","Cooks"],["BIT","Les deux"],["","Sans responsable"]].forEach(([k,l])=>{
+  const list=a.byWho[k]||[],late=list.filter(t=>t.echeance&&t.echeance<t0).length,bl=list.filter(t=>t.statut==="bloque").length;
+  const d=el("div");d.append(el("b",l),el("div",plural(list.length,"tâche")+" ouverte"+(list.length>1?"s":"")),el("div",late?"⚠ "+late+" en retard":"✓ à jour"));if(bl)d.append(el("div","🔴 "+bl+" bloquée"+(bl>1?"s":"")));cols.append(d)});
+ st.append(cols);
+ if(a.upcoming.length){const up=el("div");up.style.marginTop="10px";up.append(el("b","Prochaines dates"));a.upcoming.slice(0,4).forEach(d=>up.append(el("div",frDay(d.date,{day:"numeric",month:"short"})+" · "+typeLabel(d)+" · "+d.titre,"meta")));st.append(up)}
+ const reco=[];
+ const nN=a.byWho.Nath.length,nC=a.byWho.Cooks.length;
+ if(Math.abs(nN-nC)>=4)reco.push("Répartition inégale : "+(nN>nC?"Nath":"Cooks")+" a "+Math.abs(nN-nC)+" tâches de plus que l'autre. Pensez à rééquilibrer.");
+ if(a.unassigned.length)reco.push(plural(a.unassigned.length,"tâche")+" sans responsable : attribuez-les pour qu'elles avancent.");
+ if(a.noPrep.length)reco.push("Préparez le prochain GIG : créez les tâches de préparation (case à cocher dans le formulaire de date).");
+ if(a.blocked.length)reco.push("Débloquez en priorité : "+a.blocked.slice(0,2).map(t=>t.titre).join(", ")+".");
+ if(a.late.length>2)reco.push("Plus de 2 tâches en retard : faites un point rapide à deux pour décider quoi décaler ou abandonner.");
+ $("b-reco").textContent=reco.length?reco.map(r=>"• "+r).join("\n"):"Rien de particulier à signaler.";
+ $("b-reco").style.whiteSpace="pre-wrap";
+}
+function botAnswer(k){
+ const a=getA(),t0=todayStr();
+ if(k==="today")return briefingText(a,t0);
+ if(k==="state"){const pct=a.total?Math.round(a.done/a.total*100):0;return "Avancement : "+a.done+"/"+a.total+" tâches terminées ("+pct+" %).\n"+plural(a.open.length,"tâche")+" ouverte"+(a.open.length>1?"s":"")+" dont "+a.late.length+" en retard et "+a.blocked.length+" bloquée"+(a.blocked.length>1?"s":"")+".\nProchaine date : "+(a.upcoming[0]?frDay(a.upcoming[0].date,{day:"numeric",month:"long"})+" · "+a.upcoming[0].titre:"aucune dans les 30 jours")+"."}
+ if(k==="late")return a.late.length?"Tâches en retard :\n"+a.late.map(t=>"• "+t.titre+whoTxt(t.responsable)+" — "+t.days+" j").join("\n"):"Aucune tâche en retard.";
+ if(k==="who"){const L=[];[["Nath","Nath"],["Cooks","Cooks"],["BIT","Les deux"],["","Sans responsable"]].forEach(([key,l])=>{const list=a.byWho[key]||[];if(list.length)L.push(l+" :\n"+list.map(t=>"• "+t.titre+(t.echeance?" ("+dueTxt(t.echeance)+")":"")).join("\n"))});return L.length?L.join("\n\n"):"Plus rien à faire."}
+ if(k==="dates")return a.upcoming.length?"Prochaines dates :\n"+a.upcoming.slice(0,8).map(d=>"• "+frDay(d.date,{day:"numeric",month:"long"})+(d.heure?" "+d.heure:"")+" · "+typeLabel(d)+" · "+d.titre+(d.lieu?" · "+d.lieu:"")).join("\n"):"Aucune date dans les 30 prochains jours.";
+ if(k==="attention")return a.alerts.length?"À surveiller :\n"+a.alerts.map(x=>"• "+x.text).join("\n"):"Rien ne nécessite votre attention.";
+ return "";
+}
+const BOT_Q=[["today","Qu'est-ce qu'on doit faire aujourd'hui ?"],["state","Où en est le projet ?"],["late","Quelles sont les tâches en retard ?"],["who","Qui doit encore faire quoi ?"],["dates","Quelles sont nos prochaines dates ?"],["attention","Quels dossiers nécessitent notre attention ?"]];
+let chat=[];try{chat=JSON.parse(localStorage.getItem("qg.bot.chat")||"[]")}catch(e){}
+const saveChat=()=>{try{localStorage.setItem("qg.bot.chat",JSON.stringify(chat.slice(-24)))}catch(e){}};
+function renderChat(){
+ const lg=$("b-log");lg.textContent="";
+ if(!chat.length)lg.append(el("div","Choisis une question ci-dessus, ou écris la tienne. Les réponses viennent de vos données, jamais d'une invention.","msg b"));
+ chat.forEach(m=>{
+  if(m.prop){lg.append(propNode(m));return}
+  lg.append(el("div",m.text,"msg "+(m.role==="user"?"u":"b")))});
+ lg.scrollTop=lg.scrollHeight;
+}
+function propText(p){
+ if(p.name==="proposer_tache")return "Créer la tâche « "+(p.args.titre||"")+" »"+(p.args.responsable?" · "+whoLabel(p.args.responsable):"")+(p.args.echeance?" · pour le "+dueTxt(p.args.echeance):"")+(p.args.priorite?" · priorité "+p.args.priorite:"");
+ const t=data.tasks.find(x=>x.id===p.args.task_id);
+ return "Passer « "+(t?t.titre:"tâche inconnue")+" » en « "+statLabel(p.args.statut)+" »"+(p.args.raison?" — "+p.args.raison:"");
+}
+function propNode(m){
+ const d=el("div",null,"prop");d.append(el("div","Proposition du bot : "+propText(m.prop)));
+ if(m.state){d.append(el("div",m.state==="ok"?"✓ Validée":"✗ Ignorée","meta"));return d}
+ const acts=el("div",null,"acts"),ok=el("button",m.prop.name==="proposer_statut"&&m.prop.args.statut==="termine"?"Valider (c'est bien fait)":"Valider","p"),no=el("button","Ignorer");
+ ok.type=no.type="button";
+ ok.onclick=async()=>{
+  try{
+   if(m.prop.name==="proposer_tache"){const a=m.prop.args;await saveTask({titre:String(a.titre||"").slice(0,140),responsable:["Nath","Cooks","BIT"].includes(a.responsable)?a.responsable:"",echeance:/^\d{4}-\d{2}-\d{2}$/.test(a.echeance||"")?a.echeance:"",priorite:["basse","normale","haute","urgente"].includes(a.priorite)?a.priorite:"normale",source:"bot"},null)}
+   else{const t=data.tasks.find(x=>x.id===m.prop.args.task_id);if(!t)throw new Error("introuvable");if(!STATUTS.some(x=>x[0]===m.prop.args.statut))throw new Error("statut");await saveTask({statut:m.prop.args.statut,bloque_raison:m.prop.args.statut==="bloque"?String(m.prop.args.raison||"À préciser"):""},t.id)}
+   m.state="ok";saveChat();renderChat();toast("Action validée ✓")}catch(e){toast("Action impossible.")}
+ };
+ no.onclick=()=>{m.state="no";saveChat();renderChat()};
+ acts.append(ok,no);d.append(acts);return d;
+}
+function buildContext(){
+ const a=getA(),t0=todayStr(),L=[];
+ L.push("Date du jour : "+t0+". Membres : Nath et Cooks. Utilisateur actuel : "+(ME||"inconnu")+".");
+ L.push("TÂCHES OUVERTES (id | titre | statut | priorité | échéance | responsable | blocage) :");
+ a.open.slice(0,60).forEach(t=>L.push([t.id,t.titre,t.statut,t.priorite,t.echeance||"-",t.responsable||"personne",t.bloque_raison||"-"].join(" | ")));
+ L.push("TÂCHES TERMINÉES RÉCEMMENT :");
+ data.tasks.filter(t=>t.statut==="termine").sort((x,y)=>String(y.done_at).localeCompare(String(x.done_at))).slice(0,10).forEach(t=>L.push(t.titre+" (par "+(t.done_by||"?")+")"));
+ L.push("DATES À VENIR (30 jours) :");
+ a.upcoming.slice(0,20).forEach(d=>L.push(d.date+(d.heure?" "+d.heure:"")+" | "+typeLabel(d)+" | "+d.titre+" | "+(d.lieu||"-")+" | "+(QUI[d.qui]||QUI.BIT)[2]));
+ L.push("ALERTES DU SUPERVISEUR :");a.alerts.slice(0,20).forEach(x=>L.push(x.text));
+ return L.join("\n");
+}
+async function askBot(q){
+ q=q.trim();if(!q||botBusy)return;
+ chat.push({role:"user",text:q});
+ const canned=BOT_Q.find(x=>x[1].toLowerCase()===q.toLowerCase());
+ if(canned){chat.push({role:"bot",text:botAnswer(canned[0])});saveChat();renderChat();return}
+ botBusy=true;$("b-note").textContent="Le bot réfléchit…";renderChat();
+ const msgs=chat.filter(m=>!m.prop).slice(-8).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
+ try{
+  const r=await sb.functions.invoke("qg-bot",{body:{messages:msgs,context:buildContext()}});
+  if(r.error||!r.data){let code="upstream";try{code=(await r.error.context.json()).error||code}catch(e){}if(r.error&&r.error.context&&r.error.context.status===404)code="ai_off";throw Object.assign(new Error(code),{code})}
+  if(r.data.text)chat.push({role:"bot",text:r.data.text});
+  (r.data.proposals||[]).forEach(p=>chat.push({prop:p,role:"bot"}));
+  if(!r.data.text&&!(r.data.proposals||[]).length)chat.push({role:"bot",text:"Je n'ai pas de réponse à cette question avec les données disponibles."});
+  $("b-note").textContent="";
+ }catch(e){
+  const m={ai_off:"La conversation libre n'est pas encore activée (clé Gemini ou fonction « qg-bot » manquante). Les 6 questions ci-dessus fonctionnent sans IA.",limit:"Limite quotidienne de questions atteinte. Réessayez demain.",rate_limited:"Gemini est saturé pour le moment. Réessayez dans une minute.",forbidden:"Ce compte n'a pas accès au bot.",unauthorized:"Reconnectez-vous."}[e.code]||"Le bot n'a pas pu répondre. Réessayez dans un moment.";
+  chat.push({role:"bot",text:m});$("b-note").textContent="";
+ }
+ botBusy=false;saveChat();renderChat();
+}
+$("b-form").onsubmit=e=>{e.preventDefault();const v=$("b-in").value;$("b-in").value="";askBot(v)};
+BOT_Q.forEach(([k,q])=>{const b=el("button",q);b.type="button";b.onclick=()=>askBot(q);$("b-chips").append(b)});
+const clr=el("button","Effacer");clr.type="button";clr.onclick=()=>{chat=[];saveChat();renderChat()};$("b-chips").append(clr);
+async function loadHist(){
+ const h=$("b-hist");
+ try{
+  const r=await sb.from("qg_bot_log").select("created_at,kind,titre,corps").eq("kind","briefing").order("created_at",{ascending:false}).limit(14);
+  if(r.error)throw r.error;
+  h.textContent="";
+  if(!r.data.length){h.textContent="Pas encore de briefing enregistré. Le premier arrive demain matin vers 9 h.";return}
+  r.data.forEach(x=>{const d=document.createElement("details");d.className="h";d.append(el("summary",x.titre||x.created_at.slice(0,10)),el("pre",x.corps||""));h.append(d)});
+ }catch(e){h.textContent="Historique indisponible (SQL de l'étape 1 à lancer)."}
+}
+$("tab-bot").onclick=()=>{showTab("bot");renderBot();renderChat();loadHist()};
+renderChat();
+
 /* ============ News musique électronique ============ */
 let NEWS={items:[],ok:[],failed:[],loaded:false,busy:false,err:""},nFilter="hard";
 const NSAVED_KEY="qg.news.saved";
@@ -424,7 +743,7 @@ $("tab-news").onclick=()=>{showTab("news");newsFromCache();loadNews()};
 /* ============ Compte et données partagées (Supabase) ============ */
 const SUPABASE_URL="https://kyiifhaxkppysksjlafl.supabase.co",SUPABASE_KEY="sb_publishable_vPycIr58nPLyUNFkDMxrMw_PI697SiS";
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const TABLE={dates:"qg_dates",comptes:"qg_comptes"},FIELDS={dates:["titre","type","type_autre","qui","date","heure","lieu","adresse","notes","alertes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
+const TABLE={dates:"qg_dates",comptes:"qg_comptes",tasks:"qg_tasks"},FIELDS={tasks:["titre","description","statut","priorite","echeance","responsable","bloque_raison","lien_id","source","done_at","done_by","updated_at"],dates:["titre","type","type_autre","qui","date","heure","lieu","adresse","notes","alertes"],comptes:["service","lien","icone","identifiant","responsable","a2f","coffre","notes"]};
 let reloaders=[],channels=[],bootedFor=null;
 function mkDb(){
  return{collection(kind){
@@ -445,7 +764,7 @@ function mkDb(){
      async set(row){
       const r=id?await sb.from(tb).update(clean(row)).eq("id",id).select():await sb.from(tb).insert(clean(row)).select();
       if(r.error||!r.data||!r.data.length)throw r.error||new Error("refusé");
-      reloaders.forEach(f=>f());
+      reloaders.forEach(f=>f());return r.data[0].id;
      },
      async delete(){const r=await sb.from(tb).delete().eq("id",id).select();if(r.error||!r.data||!r.data.length)throw r.error||new Error("refusé");reloaders.forEach(f=>f())}
     };
@@ -470,8 +789,11 @@ async function boot(user){
   loaded[kind]=true;if(loaded.dates&&loaded.comptes){clearTimeout(timer);if($("status").textContent!=="Enregistré.")say("")}
   render(kind);
  },()=>{clearTimeout(timer);say("Impossible de charger les données.")}));
+ db.collection("tasks").onSnapshot(s=>{data.tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.tasks=true;TASKS_ERR="";render("tasks")},()=>{loaded.tasks=true;TASKS_ERR="Les tâches ne sont pas encore activées : lancez le SQL de l'étape 1 dans Supabase.";render("tasks")});
+ loadMembers();
+ if(location.hash==="#bot"){showTab("bot");renderBot();loadHist()}else if(location.hash==="#taches")showTab("taches");
 }
-function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
+function unboot(){channels.forEach(c=>{try{sb.removeChannel(c)}catch(e){}});channels=[];reloaders=[];bootedFor=null;db=null;data.dates=[];data.comptes=[];data.tasks=[];ME="";NEWS.loaded=false;NEWS.items=[];NEWS.at=0;loaded.dates=loaded.comptes=false;render("dates");render("comptes");document.querySelectorAll("[type=submit]").forEach(b=>b.disabled=true)}
 if(!sb){say("Service de connexion indisponible.")}
 else{
  sb.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{ // ne jamais attendre Supabase dans ce rappel
